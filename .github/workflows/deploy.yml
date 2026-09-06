@@ -29,8 +29,12 @@ jobs:
       - name: Check out
         uses: actions/checkout@v4
 
+      # enablement turns Pages on for the repo the first time this runs, so no
+      # manual visit to Settings -> Pages is needed.
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       # The site is plain HTML/CSS/JS, so the repo root ships as-is.
       - name: Upload site

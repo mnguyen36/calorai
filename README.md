@@ -54,8 +54,10 @@ Pushing to the default branch runs `.github/workflows/deploy.yml`, which uploads
 repository root as a Pages artifact and deploys it. There is no build step — the site is
 plain HTML, CSS and JavaScript, so what's in the repo is what ships.
 
-One-time setup in the repo: **Settings → Pages → Build and deployment → Source: GitHub
-Actions**. After that every push deploys automatically.
+The workflow passes `enablement: true` to `actions/configure-pages`, so the first run
+switches Pages on for the repository itself — no manual visit to **Settings → Pages** is
+required. If your organization blocks that, set **Settings → Pages → Build and deployment
+→ Source: GitHub Actions** by hand and re-run the workflow.
 
 ## Running locally
 
