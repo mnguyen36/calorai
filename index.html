@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CalorAI — a simple, private calorie tracker. All data stays in your browser.">
+  <meta name="theme-color" content="#0f1216">
+  <title>CalorAI · Calorie Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥑</text></svg>">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🥑</span>
+      <span class="brand-name">CalorAI</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle color theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg></button>
+      <button id="open-settings" class="icon-btn" type="button" title="Settings" aria-label="Open settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 14.5a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Date navigation -->
+    <nav class="datebar" aria-label="Select day">
+      <button id="prev-day" class="icon-btn" type="button" aria-label="Previous day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></svg></button>
+      <div class="datebar-center">
+        <label class="visually-hidden" for="date-input">Date</label>
+        <input type="date" id="date-input" class="date-input">
+        <span id="date-label" class="date-label"></span>
+      </div>
+      <button id="next-day" class="icon-btn" type="button" aria-label="Next day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></svg></button>
+      <button id="today-btn" class="text-btn" type="button">Today</button>
+    </nav>
+
+    <!-- Daily summary -->
+    <section class="card summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="visually-hidden">Daily summary</h2>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" role="img" aria-labelledby="ring-title">
+          <title id="ring-title">Calories consumed against daily goal</title>
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle id="ring-value" class="ring-fill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-center">
+          <output id="consumed" class="ring-number">0</output>
+          <span class="ring-unit">kcal eaten</span>
+        </div>
+      </div>
+      <dl class="stats">
+        <div class="stat">
+          <dt>Goal</dt>
+          <dd id="stat-goal">2000</dd>
+        </div>
+        <div class="stat">
+          <dt id="stat-remaining-label">Remaining</dt>
+          <dd id="stat-remaining">2000</dd>
+        </div>
+        <div class="stat">
+          <dt>Entries</dt>
+          <dd id="stat-count">0</dd>
+        </div>
+      </dl>
+      <p id="summary-note" class="summary-note" role="status"></p>
+    </section>
+
+    <!-- Add entry -->
+    <section class="card" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add food</h2>
+      <form id="add-form" class="add-form" autocomplete="off">
+        <div class="field field-grow">
+          <label for="food-name">Food</label>
+          <input type="text" id="food-name" name="name" placeholder="e.g. Greek yogurt" required maxlength="80">
+        </div>
+        <div class="field field-cals">
+          <label for="food-calories">Calories</label>
+          <input type="number" id="food-calories" name="calories" placeholder="0" required min="0" max="20000" step="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="food-meal">Meal</label>
+          <select id="food-meal" name="meal">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+            <option value="snack">Snack</option>
+          </select>
+        </div>
+        <button type="submit" class="primary-btn">Add</button>
+      </form>
+      <div id="quick-add" class="quick-add" hidden>
+        <span class="quick-add-label">Recent</span>
+        <div id="quick-add-list" class="chips"></div>
+      </div>
+    </section>
+
+    <!-- Entries by meal -->
+    <section class="meals" aria-labelledby="log-heading">
+      <h2 id="log-heading" class="visually-hidden">Food log</h2>
+      <div id="meal-list"></div>
+      <p id="empty-state" class="empty-state" hidden>Nothing logged yet for this day. Add your first item above.</p>
+    </section>
+
+    <!-- Week overview -->
+    <section class="card" aria-labelledby="week-heading">
+      <h2 id="week-heading">Last 7 days</h2>
+      <div id="week-chart" class="week-chart"></div>
+      <p id="week-average" class="week-average"></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Your data never leaves this device — it lives in your browser's local storage.</p>
+  </footer>
+
+  <!-- Settings dialog -->
+  <dialog id="settings-dialog" class="dialog">
+    <form method="dialog" class="dialog-close-form">
+      <button class="icon-btn dialog-close" value="close" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </form>
+    <h2>Settings</h2>
+
+    <div class="setting">
+      <label for="goal-input">Daily calorie goal</label>
+      <div class="setting-row">
+        <input type="number" id="goal-input" min="500" max="20000" step="10" inputmode="numeric">
+        <button id="save-goal" class="primary-btn" type="button">Save</button>
+      </div>
+      <p class="setting-hint">Used for the progress ring and remaining count.</p>
+    </div>
+
+    <div class="setting">
+      <span class="setting-title">Your data</span>
+      <div class="setting-row wrap">
+        <button id="export-btn" class="secondary-btn" type="button">Export JSON</button>
+        <button id="import-btn" class="secondary-btn" type="button">Import JSON</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+        <button id="clear-btn" class="danger-btn" type="button">Erase everything</button>
+      </div>
+      <p class="setting-hint" id="storage-info"></p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
