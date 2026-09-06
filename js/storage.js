@@ -60,6 +60,10 @@ const Store = (() => {
       name: String(raw.name || 'Untitled').slice(0, 80),
       calories: Math.min(calories, 20000),
       meal: ['breakfast', 'lunch', 'dinner', 'snack'].includes(raw.meal) ? raw.meal : 'snack',
+      // Optional: how the amount was described ("1 medium (182 g)") and where the
+      // number came from. Entries logged before lookup existed simply lack these.
+      serving: raw.serving ? String(raw.serving).slice(0, 60) : null,
+      source: ['db', 'openfoodfacts', 'manual'].includes(raw.source) ? raw.source : 'manual',
       createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now()
     };
   }
@@ -127,13 +131,15 @@ const Store = (() => {
       );
     },
 
-    addEntry({ date, name, calories, meal }) {
+    addEntry({ date, name, calories, meal, serving, source }) {
       const entry = sanitizeEntry({
         id: newId(),
         date,
         name,
         calories,
         meal,
+        serving,
+        source,
         createdAt: Date.now()
       });
       if (!entry) return null;
@@ -166,7 +172,14 @@ const Store = (() => {
           const key = entry.name.toLowerCase() + '|' + entry.calories;
           const hit = seen.get(key);
           if (hit) hit.count += 1;
-          else seen.set(key, { name: entry.name, calories: entry.calories, meal: entry.meal, count: 1 });
+          else seen.set(key, {
+            name: entry.name,
+            calories: entry.calories,
+            meal: entry.meal,
+            serving: entry.serving,
+            source: entry.source,
+            count: 1
+          });
         });
       return [...seen.values()]
         .sort((a, b) => b.count - a.count)

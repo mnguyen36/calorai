@@ -354,6 +354,118 @@ main,
 .chip:hover { color: var(--text); border-color: var(--accent); }
 .chip strong { color: var(--text); font-weight: 550; }
 
+/* ---------- Food lookup combobox ---------- */
+.combo { position: relative; }
+
+.field-portion { flex: 1 1 150px; min-width: 130px; }
+.field-qty { width: 78px; }
+
+.inline-btn {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 650;
+  padding: 0 0 0 6px;
+}
+.inline-btn:hover { text-decoration: underline; }
+
+.suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 15;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.suggestion {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.suggestion:hover,
+.suggestion.active {
+  background: var(--accent-soft);
+}
+.suggestion-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggestion-brand {
+  color: var(--text-dim);
+  font-size: 12px;
+  display: block;
+}
+.suggestion-kcal {
+  color: var(--text-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.suggestion-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  padding: 10px 11px;
+  color: var(--accent);
+  font-weight: 550;
+  cursor: pointer;
+  border-radius: 0 0 8px 8px;
+  text-align: left;
+}
+.suggestion-action:hover { background: var(--accent-soft); }
+.suggestion-action:disabled { color: var(--text-dim); cursor: default; background: none; }
+
+.suggestion-empty {
+  padding: 10px 11px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.match-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  min-height: 1em;
+}
+.match-note strong { color: var(--text); font-weight: 600; }
+.match-note.custom strong { color: var(--warn); }
+
+.entry-serving {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 520px) {
+  .field-portion { flex: 1 1 100%; }
+  .field-qty { width: 72px; }
+}
+
 /* ---------- Meals ---------- */
 .meal-group {
   background: var(--surface);

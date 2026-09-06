@@ -7,10 +7,13 @@
     { id: 'snack', label: 'Snacks' }
   ];
   const RING_CIRCUMFERENCE = 2 * Math.PI * 52;
+  const OFF_TIMEOUT_MS = 8000;
 
   const ICONS = {
     remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
       'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>',
     auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">' +
       '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>',
     light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
@@ -36,7 +39,14 @@
     summaryNote: $('summary-note'),
     addForm: $('add-form'),
     foodName: $('food-name'),
+    suggestions: $('food-suggestions'),
+    portionField: $('portion-field'),
+    foodPortion: $('food-portion'),
+    qtyField: $('qty-field'),
+    foodQty: $('food-qty'),
     foodCalories: $('food-calories'),
+    resetCalories: $('reset-calories'),
+    matchNote: $('match-note'),
     foodMeal: $('food-meal'),
     quickAdd: $('quick-add'),
     quickAddList: $('quick-add-list'),
@@ -59,6 +69,15 @@
 
   let selectedDate = toISODate(new Date());
   let toastTimer = null;
+
+  // Lookup state. `chosen` is the food behind the current calorie figure;
+  // `calorieMode` says whether that figure is still ours to recompute.
+  let chosen = null;              // { name, kcal, portions, brand, source }
+  let calorieMode = 'manual';     // 'manual' | 'auto' | 'custom'
+  let options = [];               // rows currently in the dropdown
+  let activeIndex = -1;
+  let offRequest = null;          // in-flight Open Food Facts lookup
+  let blurTimer = null;           // pending close after focus leaves the combobox
 
   /* ---------- Dates ---------- */
 
@@ -186,6 +205,12 @@
     const name = document.createElement('span');
     name.className = 'entry-name';
     name.textContent = entry.name;
+    if (entry.serving) {
+      const serving = document.createElement('span');
+      serving.className = 'entry-serving';
+      serving.textContent = entry.serving;
+      name.append(serving);
+    }
 
     const cals = document.createElement('span');
     cals.className = 'entry-cals';
@@ -221,7 +246,9 @@
           date: selectedDate,
           name: food.name,
           calories: food.calories,
-          meal: el.foodMeal.value || food.meal
+          meal: el.foodMeal.value || food.meal,
+          serving: food.serving,
+          source: food.source
         });
       });
       el.quickAddList.append(chip);
@@ -271,6 +298,315 @@
       : 'No days logged in this window yet.';
   }
 
+  /* ---------- Food lookup ---------- */
+
+  function openSuggestions() {
+    const query = el.foodName.value.trim();
+    if (query.length < 2) return closeSuggestions();
+
+    const matches = searchFoods(query).map((food) => ({
+      kind: 'food',
+      food: { name: food.name, kcal: food.kcal, portions: food.portions, source: 'db' }
+    }));
+    drawSuggestions(matches, query);
+  }
+
+  /**
+   * Paints the dropdown. `extra` lets an in-flight or failed Open Food Facts
+   * lookup say so in the footer without losing the offline matches above it.
+   */
+  function drawSuggestions(rows, query, extra = {}) {
+    // A close scheduled by an earlier blur must not wipe the list we're opening.
+    clearTimeout(blurTimer);
+    options = rows;
+    activeIndex = -1;
+    el.suggestions.textContent = '';
+
+    if (rows.length === 0 && !extra.loading) {
+      const empty = document.createElement('li');
+      empty.className = 'suggestion-empty';
+      empty.textContent = extra.error
+        ? extra.error
+        : 'No match in the offline database — type the calories in yourself.';
+      el.suggestions.append(empty);
+    }
+
+    rows.forEach((row, index) => {
+      const item = document.createElement('li');
+      item.className = 'suggestion';
+      item.id = `suggestion-${index}`;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+
+      const name = document.createElement('span');
+      name.className = 'suggestion-name';
+      name.textContent = row.food.name;
+      if (row.food.brand) {
+        const brand = document.createElement('span');
+        brand.className = 'suggestion-brand';
+        brand.textContent = row.food.brand;
+        name.append(brand);
+      }
+
+      const kcal = document.createElement('span');
+      kcal.className = 'suggestion-kcal';
+      const [, grams] = row.food.portions[0];
+      kcal.textContent = `${caloriesFor(row.food.kcal, grams)} kcal`;
+
+      item.append(name, kcal);
+      // mousedown, not click: blur would close the list before click fires.
+      item.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        chooseFood(row.food);
+      });
+      el.suggestions.append(item);
+    });
+
+    if (query.length >= 2) el.suggestions.append(onlineRow(query, extra));
+
+    el.suggestions.hidden = false;
+    el.foodName.setAttribute('aria-expanded', 'true');
+  }
+
+  function onlineRow(query, extra) {
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'suggestion-action';
+    action.innerHTML = ICONS.globe;
+    const text = document.createElement('span');
+
+    if (extra.loading) {
+      text.textContent = 'Searching Open Food Facts…';
+      action.disabled = true;
+    } else if (extra.searched) {
+      text.textContent = 'Search Open Food Facts again';
+    } else {
+      text.textContent = `Search Open Food Facts for “${query}”`;
+    }
+
+    action.append(text);
+    action.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+      lookupOnline(query);
+    });
+    return action;
+  }
+
+  function closeSuggestions() {
+    clearTimeout(blurTimer);
+    el.suggestions.hidden = true;
+    el.suggestions.textContent = '';
+    el.foodName.setAttribute('aria-expanded', 'false');
+    el.foodName.removeAttribute('aria-activedescendant');
+    options = [];
+    activeIndex = -1;
+  }
+
+  function highlight(index) {
+    const items = [...el.suggestions.querySelectorAll('.suggestion')];
+    if (items.length === 0) return;
+
+    activeIndex = (index + items.length) % items.length;
+    items.forEach((item, i) => {
+      const on = i === activeIndex;
+      item.classList.toggle('active', on);
+      item.setAttribute('aria-selected', String(on));
+      if (on) {
+        el.foodName.setAttribute('aria-activedescendant', item.id);
+        item.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function chooseFood(food) {
+    chosen = food;
+    calorieMode = 'auto';
+
+    el.foodName.value = food.name;
+    el.foodPortion.textContent = '';
+    food.portions.forEach(([label, grams], index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = label;
+      el.foodPortion.append(option);
+    });
+    el.foodPortion.value = '0';
+    el.foodQty.value = '1';
+    el.portionField.hidden = false;
+    el.qtyField.hidden = false;
+
+    recomputeCalories();
+    closeSuggestions();
+    el.foodName.focus();
+  }
+
+  function clearSelection() {
+    chosen = null;
+    calorieMode = 'manual';
+    el.portionField.hidden = true;
+    el.qtyField.hidden = true;
+    el.resetCalories.hidden = true;
+    updateMatchNote();
+  }
+
+  function currentPortion() {
+    if (!chosen) return null;
+    const index = Number(el.foodPortion.value) || 0;
+    return chosen.portions[index] || chosen.portions[0];
+  }
+
+  function currentQty() {
+    const qty = Number(el.foodQty.value);
+    return Number.isFinite(qty) && qty > 0 ? qty : 1;
+  }
+
+  function computedCalories() {
+    const portion = currentPortion();
+    if (!portion) return null;
+    return caloriesFor(chosen.kcal, portion[1] * currentQty());
+  }
+
+  function recomputeCalories() {
+    if (calorieMode !== 'auto') return updateMatchNote();
+    const value = computedCalories();
+    if (value !== null) el.foodCalories.value = String(value);
+    el.resetCalories.hidden = true;
+    updateMatchNote();
+  }
+
+  /** "2 × 1 slice (58 g)" — what actually gets stored alongside the entry. */
+  function servingLabel() {
+    const portion = currentPortion();
+    if (!portion) return null;
+    const qty = currentQty();
+    const label = `${qty === 1 ? '' : `${qty} × `}${portion[0]}`;
+    // Only spell out the weight when the label doesn't already carry a unit,
+    // so "100 g" stays "100 g" rather than becoming "100 g (100 g)".
+    if (/\d\s*(g|ml|oz)\b/i.test(label)) return label;
+    return `${label} (${Math.round(portion[1] * qty)} g)`;
+  }
+
+  function updateMatchNote() {
+    el.matchNote.classList.remove('custom');
+
+    if (!chosen) {
+      const typed = el.foodName.value.trim();
+      el.matchNote.textContent = typed.length >= 2
+        ? 'No food selected — the calories you enter are used as-is.'
+        : '';
+      return;
+    }
+
+    const per100 = `${chosen.kcal} kcal per 100 g`;
+    const origin = chosen.source === 'openfoodfacts' ? 'Open Food Facts' : 'offline database';
+
+    if (calorieMode === 'custom') {
+      el.matchNote.classList.add('custom');
+      el.matchNote.innerHTML =
+        `<strong>Custom calories.</strong> ${servingLabel()} of ${chosen.name} ` +
+        `would be ${computedCalories()} kcal (${per100}).`;
+    } else {
+      el.matchNote.innerHTML =
+        `<strong>${servingLabel()}</strong> of ${chosen.name} · ${per100} · ${origin}`;
+    }
+  }
+
+  /* ---------- Open Food Facts ---------- */
+
+  /**
+   * Branded and packaged products the offline list can't cover. This is the one
+   * place the app talks to the network, and only when the user asks it to.
+   */
+  async function lookupOnline(query) {
+    if (offRequest) offRequest.abort();
+    const controller = new AbortController();
+    offRequest = controller;
+    const timer = setTimeout(() => controller.abort(), OFF_TIMEOUT_MS);
+
+    const offline = searchFoods(query).map((food) => ({
+      kind: 'food',
+      food: { name: food.name, kcal: food.kcal, portions: food.portions, source: 'db' }
+    }));
+    drawSuggestions(offline, query, { loading: true });
+
+    try {
+      const products = await fetchOpenFoodFacts(query, controller.signal);
+      const rows = products.map((food) => ({ kind: 'food', food }));
+      drawSuggestions(offline.concat(rows), query, { searched: true });
+      if (rows.length === 0) showToast(`Open Food Facts had nothing for “${query}”.`);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      drawSuggestions(offline, query, {
+        searched: true,
+        error: 'Could not reach Open Food Facts. Check your connection, or enter the calories yourself.'
+      });
+    } finally {
+      clearTimeout(timer);
+      if (offRequest === controller) offRequest = null;
+    }
+  }
+
+  async function fetchOpenFoodFacts(query, signal) {
+    const fields = 'product_name,brands,nutriments,serving_size,serving_quantity';
+    const term = encodeURIComponent(query);
+    // v2 is the documented search endpoint; the older cgi one is still the
+    // fallback that works on some mirrors.
+    const endpoints = [
+      `https://world.openfoodfacts.org/api/v2/search?search_terms=${term}&fields=${fields}&page_size=12`,
+      `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${term}` +
+        `&search_simple=1&action=process&json=1&page_size=12&fields=${fields}`
+    ];
+
+    let lastError = new Error('No endpoint responded');
+    for (const url of endpoints) {
+      try {
+        const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+        const mapped = products.map(toFood).filter(Boolean);
+        if (mapped.length > 0) return mapped;
+        lastError = null;
+      } catch (err) {
+        if (err.name === 'AbortError') throw err;
+        lastError = err;
+      }
+    }
+    if (lastError) throw lastError;
+    return [];
+  }
+
+  /** Open Food Facts product -> the same shape the offline database uses. */
+  function toFood(product) {
+    const name = String(product.product_name || '').trim();
+    if (!name) return null;
+
+    const nutriments = product.nutriments || {};
+    let kcal = Number(nutriments['energy-kcal_100g']);
+    if (!Number.isFinite(kcal) || kcal <= 0) {
+      // Some products only carry kilojoules.
+      const kj = Number(nutriments.energy_100g);
+      if (Number.isFinite(kj) && kj > 0) kcal = kj / 4.184;
+    }
+    if (!Number.isFinite(kcal) || kcal <= 0 || kcal > 1000) return null;
+
+    const portions = [];
+    const servingGrams = Number(product.serving_quantity);
+    if (Number.isFinite(servingGrams) && servingGrams > 0 && servingGrams <= 2000) {
+      const label = String(product.serving_size || 'serving').trim().slice(0, 30);
+      portions.push([label, servingGrams]);
+    }
+    portions.push(['100 g', 100]);
+
+    return {
+      name: name.slice(0, 80),
+      kcal: Math.round(kcal),
+      portions,
+      brand: String(product.brands || '').split(',')[0].trim().slice(0, 40) || 'Open Food Facts',
+      source: 'openfoodfacts'
+    };
+  }
+
   /* ---------- Actions ---------- */
 
   function setDate(iso) {
@@ -316,7 +652,7 @@
       el.toast.append(btn);
     }
     el.toast.hidden = false;
-    toastTimer = setTimeout(hideToast, undo ? 6000 : 2200);
+    toastTimer = setTimeout(hideToast, undo ? 6000 : 2600);
   }
 
   function hideToast() {
@@ -397,14 +733,83 @@
     if (el.dateInput.value) setDate(el.dateInput.value);
   });
 
+  el.foodName.addEventListener('input', () => {
+    // Editing the name away from the match means we're no longer describing it.
+    if (chosen && el.foodName.value.trim() !== chosen.name) clearSelection();
+    openSuggestions();
+    if (!chosen) updateMatchNote();
+  });
+
+  el.foodName.addEventListener('focus', () => {
+    if (!chosen) openSuggestions();
+  });
+
+  el.foodName.addEventListener('blur', () => {
+    // Let a mousedown on a row land first.
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(closeSuggestions, 120);
+  });
+
+  el.foodName.addEventListener('keydown', (event) => {
+    const open = !el.suggestions.hidden;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (open) highlight(activeIndex + 1);
+      else openSuggestions();
+    } else if (event.key === 'ArrowUp' && open) {
+      event.preventDefault();
+      highlight(activeIndex - 1);
+    } else if (event.key === 'Enter' && open && activeIndex >= 0) {
+      event.preventDefault();
+      chooseFood(options[activeIndex].food);
+    } else if (event.key === 'Escape' && open) {
+      event.preventDefault();
+      closeSuggestions();
+    }
+  });
+
+  el.foodPortion.addEventListener('change', () => {
+    // Picking a different amount is a request to recalculate.
+    calorieMode = 'auto';
+    recomputeCalories();
+  });
+  el.foodQty.addEventListener('input', () => {
+    calorieMode = 'auto';
+    recomputeCalories();
+  });
+
+  el.foodCalories.addEventListener('input', () => {
+    if (!chosen) return;
+    if (String(computedCalories()) === el.foodCalories.value) return;
+    calorieMode = 'custom';
+    el.resetCalories.hidden = false;
+    updateMatchNote();
+  });
+
+  el.resetCalories.addEventListener('click', () => {
+    calorieMode = 'auto';
+    recomputeCalories();
+    el.foodCalories.focus();
+  });
+
   el.addForm.addEventListener('submit', (event) => {
     event.preventDefault();
     const name = el.foodName.value.trim();
     const calories = Number(el.foodCalories.value);
     if (!name || !Number.isFinite(calories) || calories < 0) return;
 
-    addEntry({ date: selectedDate, name, calories, meal: el.foodMeal.value });
+    addEntry({
+      date: selectedDate,
+      name,
+      calories,
+      meal: el.foodMeal.value,
+      serving: chosen ? servingLabel() : null,
+      source: chosen ? chosen.source : 'manual'
+    });
+
     el.addForm.reset();
+    clearSelection();
+    closeSuggestions();
     el.foodMeal.value = suggestMeal();
     el.foodName.focus();
   });

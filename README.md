@@ -1,13 +1,19 @@
 # 🥑 CalorAI
 
-A simple calorie tracker that runs entirely in your browser. No account, no server,
-no network calls — every entry is written to your browser's `localStorage` and never
-leaves your device.
+A simple calorie tracker that runs entirely in your browser. No account, no server —
+every entry is written to your browser's `localStorage` and never leaves your device.
+Look up real nutrition data from a food database that ships with the page, or type the
+calories in yourself.
 
 **Live:** https://mnguyen36.github.io/calorai/
 
 ## Features
 
+- **Food lookup.** Start typing and pick from 186 common foods with real per-100 g energy
+  values; choose a portion ("1 medium", "1 cup", "100 g") and a quantity, and the calories
+  are worked out for you.
+- **Manual override.** No match, or you disagree with the number? Type the calories in and
+  yours wins — a *reset* link puts the calculated figure back.
 - **Daily log** grouped into breakfast, lunch, dinner and snacks, with a per-meal subtotal.
 - **Progress ring** against a calorie goal you set, switching to an "over" state past the goal.
 - **Day navigation** — arrows, a date picker, or `←` / `→` / `t` on the keyboard. Future days are blocked.
@@ -31,14 +37,19 @@ Everything lives under a single `localStorage` key, `calorai.v1`:
     {
       "id": "8f2c…",
       "date": "2026-09-06",
-      "name": "Oatmeal with berries",
-      "calories": 320,
+      "name": "Oatmeal, cooked",
+      "calories": 166,
       "meal": "breakfast",
+      "serving": "1 cup (234 g)",
+      "source": "db",
       "createdAt": 1757116800000
     }
   ]
 }
 ```
+
+`serving` and `source` are optional — entries typed in by hand carry `"source": "manual"`
+and no serving, and entries logged before lookup existed have neither.
 
 Because it's one key, **Export JSON** in Settings is a straight dump of that object and
 **Import JSON** replaces it. Anything read back in is validated field by field, so a
@@ -47,6 +58,32 @@ dropped rather than rendered.
 
 Note that local storage is per-browser and per-device: your phone and your laptop keep
 separate logs, and clearing site data erases the log. Export if you care about keeping it.
+
+## Where the food data comes from
+
+Two sources, and the app prefers the one that needs no network:
+
+**The offline database** (`js/foods.js`) holds 186 everyday foods — produce, grains, meat
+and fish, dairy, nuts, staples, takeaway and drinks. Each carries an energy figure per
+100 g (rounded USDA FoodData Central values for the state named in the entry, raw or
+cooked) plus a few realistic portions, because people log "1 medium apple", not "182
+grams of apple". It ships inside the page, so lookups are instant, work offline, need no
+API key, and send nothing anywhere.
+
+**Open Food Facts** covers the branded and packaged products a generic list can't — but
+only when you press *Search Open Food Facts* in the dropdown. That is the only request
+this app ever makes, it carries just your search term, and nothing about your log is
+included. If it fails or finds nothing, the offline matches stay put and you can still
+type the calories in.
+
+Every lookup only ever *suggests* a number. The calories field is always editable, and
+whatever it says at the moment you press Add is what gets stored.
+
+> The Open Food Facts integration is written against their documented v2 search endpoint
+> (falling back to the legacy `cgi/search.pl`), and its success, failure, timeout and
+> empty-result paths are covered by tests against mocked responses. It has not been
+> exercised against the live service.
+
 
 ## Deployment
 
@@ -74,6 +111,7 @@ python3 -m http.server 8000
 ```
 index.html        markup and the settings dialog
 css/styles.css    theme tokens, layout, responsive rules
+js/foods.js       the offline food database and its search
 js/storage.js     localStorage persistence, validation, import/export
 js/app.js         rendering and interaction
 .github/workflows/deploy.yml   GitHub Pages deployment
