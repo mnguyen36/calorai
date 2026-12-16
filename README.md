@@ -5,9 +5,10 @@ every entry is written to your browser's `localStorage` and never leaves your de
 Look up real nutrition data from a food database that ships with the page, or type the
 calories in yourself.
 
-**Live:** https://mnguyen36.github.io/calorai/
+**Food diary (home page):** https://mnguyen36.github.io/calorai/  
+**Tracker app:** https://mnguyen36.github.io/calorai/tracker.html
 
-## Food diary (`diary.html`)
+## Food diary (`index.html`)
 
 A read-only page that shows what I've eaten, straight from `data/food-log.json` in this
 repo. I tell Claude what I ate, Claude adds the entries and commits the file, and the
@@ -29,7 +30,7 @@ page picks them up on the next deploy. It shows today's total against the goal, 
 page. The page needs to be served (GitHub Pages or `python3 -m http.server`), because
 browsers won't let a page opened from disk read the JSON file.
 
-This is separate from the tracker app below, whose log lives in browser storage.
+This is separate from the tracker app below (`tracker.html`), whose log lives in browser storage.
 
 ## Features
 
@@ -123,7 +124,7 @@ re-run the workflow from the Actions tab and every later push deploys on its own
 
 ## Running locally
 
-Open `index.html` directly, or serve the folder to get a normal origin for `localStorage`:
+Open `tracker.html` directly, or serve the folder to get a normal origin for `localStorage`:
 
 ```bash
 python3 -m http.server 8000
@@ -133,7 +134,9 @@ python3 -m http.server 8000
 ## Project layout
 
 ```
-index.html        markup and the settings dialog
+index.html        food diary: renders data/food-log.json
+data/food-log.json  the committed food log
+tracker.html      tracker app markup and the settings dialog
 css/styles.css    theme tokens, layout, responsive rules
 js/foods.js       the offline food database and its search
 js/storage.js     localStorage persistence, validation, import/export
