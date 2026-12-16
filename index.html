@@ -191,6 +191,9 @@
       <nav class="seg" aria-label="Zoom level">
         <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
       </nav>
+      <nav class="seg" aria-label="Category">
+        <a id="c-all" href="#">All</a><a id="c-food" href="#">Food</a><a id="c-drink" href="#">Drinks</a>
+      </nav>
       <div class="nav">
         <a id="prev" class="icon-btn" href="#" aria-label="Previous">‹</a>
         <a id="today" class="text-btn" href="#">Today</a>
@@ -216,7 +219,9 @@
   var MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
   var app = document.getElementById('app');
   var tip = document.getElementById('tip');
-  var DATA = null;
+  var ALL = null;   // every entry
+  var DATA = null;  // entries in the current category filter
+  var CAT = '';     // '', 'food' or 'drink'
 
   // ---------- small helpers ----------
   function el(tag, attrs, kids) {
@@ -257,6 +262,7 @@
       return {
         date: e.date,
         meal: typeof e.meal === 'string' && e.meal.trim() ? e.meal.trim().toLowerCase() : 'snack',
+        category: /^drinks?$/i.test(String(e.category || '').trim()) ? 'drink' : 'food',
         food: e.food.trim(),
         amount: typeof e.amount === 'string' ? e.amount.trim() : '',
         note: typeof e.note === 'string' ? e.note.trim() : '',
@@ -273,21 +279,27 @@
     entries.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
     return { goal: goal, entries: entries, byDay: byDay };
   }
+  function scope(cat) {
+    if (!cat) return ALL;
+    var entries = ALL.entries.filter(function (e) { return e.category === cat; }), byDay = {};
+    entries.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
+    return { goal: ALL.goal, entries: entries, byDay: byDay };
+  }
   function dayTotal(d) { var l = DATA.byDay[d]; return l ? sum(l) : null; }
   function entriesIn(from, to) { return DATA.entries.filter(function (e) { return e.date >= from && e.date <= to; }); }
 
   // ---------- routing: #/day/2026-12-16, #/week/2026-12-14, #/month/2026-12 ----------
   function route() {
-    var m = location.hash.match(/^#\/(day|week|month)\/(\d{4}-\d{2}(?:-\d{2})?)$/);
+    var m = location.hash.match(/^#\/(day|week|month)\/(\d{4}-\d{2}(?:-\d{2})?)(?:\/(food|drink))?$/);
     var view = m ? m[1] : 'day';
     var d = m ? parseISO(m[2]) : new Date();
     if (isNaN(d)) d = new Date();
-    return { view: view, date: d };
+    return { view: view, date: d, cat: m && m[3] || '' };
   }
-  function href(view, d) {
-    if (view === 'month') return '#/month/' + iso(d).slice(0, 7);
-    if (view === 'week') return '#/week/' + iso(weekStart(d));
-    return '#/day/' + iso(d);
+  function href(view, d, cat) {
+    var c = cat === undefined ? CAT : cat;
+    var h = view === 'month' ? '#/month/' + iso(d).slice(0, 7) : view === 'week' ? '#/week/' + iso(weekStart(d)) : '#/day/' + iso(d);
+    return h + (c ? '/' + c : '');
   }
   function period(r) {
     if (r.view === 'day') return { from: iso(r.date), to: iso(r.date) };
@@ -348,6 +360,19 @@
     return g;
   }
 
+  function catCard(list, what) {
+    if (CAT || !list.length) return null;
+    var rows = [['food', 'Food'], ['drink', 'Drinks']].map(function (c) {
+      var l = list.filter(function (e) { return e.category === c[0]; });
+      var sug = l.filter(function (e) { return e.sugar != null; });
+      return { label: c[1], value: sum(l),
+               sub: l.length + (l.length === 1 ? ' item' : ' items') + (sug.length ? ' · ' + fmtG(sum(sug, 'sugar')) + ' sugar' : '') };
+    });
+    return el('section', { class: 'card' }, [el('h2', { text: 'Food vs drinks' }),
+      el('p', { class: 'sub', text: 'kcal and share of the ' + what + '. Use the Food / Drinks filter above to see one on its own.' }),
+      hbars(rows, sum(list))]);
+  }
+
   function topFoods(list, n) {
     var by = {};
     list.forEach(function (e) {
@@ -384,6 +409,8 @@
       return out;
     }
 
+    var cd = catCard(list, 'day'); if (cd) out.push(cd);
+
     // high level: where the calories came from
     var meals = {};
     list.forEach(function (e) { (meals[e.meal] = meals[e.meal] || []).push(e); });
@@ -411,6 +438,7 @@
     return el('details', { class: 'entry' }, [
       el('summary', null, [
         el('span', { class: 'name' }, [e.food,
+          el('span', { class: 'chip', text: e.category === 'drink' ? 'Drink' : 'Food' }),
           el('span', { class: 'chip', text: e.sources.length ? e.sources.length + (e.sources.length > 1 ? ' sources' : ' source') : 'estimate' }),
           e.amount ? el('small', { text: e.amount }) : null]),
         el('span', { class: 'kcal tnum', text: fmt(e.calories) + ' kcal' })
@@ -502,6 +530,7 @@
       el('section', { class: 'card' }, [el('h2', { text: 'Calories per day' }), el('p', { class: 'sub', text: 'Click a day to see everything eaten.' }), chart]),
       el('section', { class: 'card' }, [el('h2', { text: 'Days' }), dayTable(days)])];
     if (list.length) out.push(el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the week' }), hbars(topFoods(list, 6), sum(list))]));
+    var cw = catCard(list, 'week'); if (cw) out.splice(1, 0, cw);
     return out;
   }
 
@@ -566,11 +595,17 @@
       el('section', { class: 'card' }, [el('h2', { text: 'Weeks' }), weekTable]),
       el('section', { class: 'card' }, [el('h2', { text: 'Days' }), dayTable(days)])];
     if (list.length) out.splice(2, 0, el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the month' }), hbars(topFoods(list, 8), sum(list))]));
+    var cm = catCard(list, 'month'); if (cm) out.splice(1, 0, cm);
     return out;
   }
 
   // ---------- chrome: tabs, nav, breadcrumbs ----------
   function renderChrome(r) {
+    [['all', ''], ['food', 'food'], ['drink', 'drink']].forEach(function (c) {
+      var a = document.getElementById('c-' + c[0]);
+      a.href = href(r.view, r.date, c[1]);
+      if (c[1] === r.cat) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     ['day', 'week', 'month'].forEach(function (v) {
       var a = document.getElementById('v-' + v);
       a.href = href(v, r.date);
@@ -598,14 +633,15 @@
   }
 
   function render() {
-    if (!DATA) return;
+    if (!ALL) return;
     var r = route();
+    CAT = r.cat; DATA = scope(CAT);
     tip.hidden = true;
     renderChrome(r);
     var parts = r.view === 'week' ? renderWeek(r) : r.view === 'month' ? renderMonth(r) : renderDay(r);
     app.textContent = '';
     parts.forEach(function (p) { app.appendChild(p); });
-    document.title = 'CalorAI · ' + document.getElementById('crumbs').querySelector('strong').textContent;
+    document.title = 'CalorAI · ' + document.getElementById('crumbs').querySelector('strong').textContent + (CAT ? ' · ' + (CAT === 'drink' ? 'Drinks' : 'Food') : '');
   }
 
   window.addEventListener('hashchange', render);
@@ -620,7 +656,7 @@
 
   fetch(DATA_URL, { cache: 'no-store' })
     .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status + ' fetching ' + DATA_URL); return res.json(); })
-    .then(function (raw) { DATA = clean(raw); render(); })
+    .then(function (raw) { ALL = clean(raw); render(); })
     .catch(function (err) {
       app.textContent = '';
       app.appendChild(el('div', { class: 'card empty' }, [

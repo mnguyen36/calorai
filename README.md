@@ -12,23 +12,43 @@ calories in yourself.
 
 A read-only page that shows what I've eaten, straight from `data/food-log.json` in this
 repo. I tell Claude what I ate, Claude adds the entries and commits the file, and the
-page picks them up on the next deploy. It shows today's total against the goal, a
-7-day bar chart, and every logged day grouped by meal, newest first.
+page picks them up on the next deploy.
+
+- **Day / Week / Month** zoom levels with previous/next, and a link for every view
+  (`#/day/2026-12-16`, `#/week/2026-12-14`, `#/month/2026-12`).
+- **All / Food / Drinks** filter that scopes every number on the page (adds `/food` or
+  `/drink` to the link), plus a *Food vs drinks* breakdown.
+- Week chart against the goal, a month calendar shaded by calories, per-day and per-week
+  tables, and the biggest calorie contributors. Click any day to drill into it.
+- Each item expands to its nutrients and the evidence behind its numbers.
 
 ```json
 {
   "goal": 2000,
   "entries": [
-    { "date": "2026-12-16", "meal": "breakfast", "food": "Oatmeal with banana",
-      "amount": "1 bowl", "calories": 320, "note": "estimate" }
+    {
+      "date": "2026-12-16", "meal": "breakfast", "category": "drink",
+      "food": "FUZE Tea Peach", "amount": "1 bottle (400 ml)", "calories": 116,
+      "protein": 0, "carbs": 28, "sugar": 28, "fat": 0, "satFat": 0, "salt": 0.12,
+      "note": "Read from the bottle's label.",
+      "sources": [
+        { "label": "Bottle nutrition label (photo)",
+          "url": "data/evidence/2026-12-16-fuze-tea-label.jpg",
+          "detail": "Per 400 ml: 116 kcal" }
+      ]
+    }
   ]
 }
 ```
 
-`date` (YYYY-MM-DD), `food` and `calories` are required; `meal` defaults to `snack`;
-`amount` and `note` are optional. Malformed entries are skipped rather than breaking the
-page. The page needs to be served (GitHub Pages or `python3 -m http.server`), because
-browsers won't let a page opened from disk read the JSON file.
+`date` (YYYY-MM-DD), `food` and `calories` are required. `meal` defaults to `snack` and
+`category` (`food` or `drink`) to `food`. Nutrients are grams and optional: `protein`,
+`carbs`, `sugar`, `fiber`, `fat`, `satFat`, `salt`; each total counts only the entries
+that record it. `sources` are links (web pages, or photos under `data/evidence/`) shown
+as the item's evidence; an item without one is marked as an estimate. Malformed entries
+are skipped rather than breaking the page. The page needs to be served (GitHub Pages or
+`python3 -m http.server`), because browsers won't let a page opened from disk read the
+JSON file.
 
 This is separate from the tracker app below (`tracker.html`), whose log lives in browser storage.
 

@@ -4,6 +4,7 @@
     {
       "date": "2026-12-16",
       "meal": "breakfast",
+      "category": "food",
       "food": "Chickenburger (McDonald's Germany)",
       "amount": "1 burger (127 g)",
       "calories": 293,
@@ -46,6 +47,7 @@
     {
       "date": "2026-12-16",
       "meal": "breakfast",
+      "category": "drink",
       "food": "FUZE Tea Peach (black tea, Germany)",
       "amount": "1 bottle (400 ml)",
       "calories": 116,
