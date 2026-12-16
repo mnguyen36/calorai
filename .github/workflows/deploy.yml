@@ -20,17 +20,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Only the default branch may deploy (the github-pages environment refuses
+  # others), so pushes to other branches skip the work instead of failing.
+  build:
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     steps:
       - name: Check out
         uses: actions/checkout@v4
 
-      # enablement turns Pages on for the repo the first time this runs, so no
-      # manual visit to Settings -> Pages is needed.
+      # enablement turns Pages on for the repo the first time this runs.
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -42,6 +41,26 @@ jobs:
         with:
           path: '.'
 
+  # A separate job, as in GitHub's Pages starter workflow. Right after an upload
+  # the artifact sometimes isn't listed yet ("No artifacts named github-pages"),
+  # so a failed first attempt waits and tries once more.
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy (retry)
+        id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

@@ -195,7 +195,10 @@ whatever it says at the moment you press Add is what gets stored.
 
 Pushing to the default branch runs `.github/workflows/deploy.yml`, which uploads the
 repository root as a Pages artifact and deploys it. There is no build step — the site is
-plain HTML, CSS and JavaScript, so what's in the repo is what ships.
+plain HTML, CSS and JavaScript, so what's in the repo is what ships. Pushes to other
+branches skip the deploy, since only the default branch may publish. GitHub sometimes
+hasn't listed the uploaded site yet when the deploy step asks for it, so a failed
+first deploy waits 30 seconds and tries again.
 
 **One-time setup:** open **Settings → Pages → Build and deployment** and set **Source**
 to **GitHub Actions**. Pages cannot be switched on from inside a workflow — the built-in
