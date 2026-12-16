@@ -261,7 +261,8 @@
         amount: typeof e.amount === 'string' ? e.amount.trim() : '',
         note: typeof e.note === 'string' ? e.note.trim() : '',
         calories: num(e.calories),
-        protein: num(e.protein), carbs: num(e.carbs), fat: num(e.fat), sugar: num(e.sugar),
+        protein: num(e.protein), carbs: num(e.carbs), sugar: num(e.sugar), fiber: num(e.fiber),
+        fat: num(e.fat), satFat: num(e.satFat), salt: num(e.salt),
         sources: (Array.isArray(e.sources) ? e.sources : []).map(function (s) {
           var url = s && safeUrl(s.url);
           return url ? { url: url, label: typeof s.label === 'string' && s.label.trim() ? s.label.trim() : new URL(url).hostname, detail: typeof s.detail === 'string' ? s.detail.trim() : '' } : null;
@@ -320,13 +321,18 @@
   // ---------- shared pieces ----------
   function overTag(total) { return total > DATA.goal ? el('span', { class: 'over-tag', text: fmt(total - DATA.goal) + ' over' }) : null; }
 
+  // Nutrients an entry may carry, in grams. Each is summed only over entries that record it.
+  var NUTRIENTS = [['protein', 'Protein'], ['carbs', 'Carbs'], ['sugar', 'Sugar'], ['fiber', 'Fiber'],
+                   ['fat', 'Fat'], ['satFat', 'Saturated fat'], ['salt', 'Salt']];
+  function fmtG(n) { return (n > 0 && n < 1 ? Math.round(n * 100) / 100 : Math.round(n * 10) / 10).toLocaleString() + ' g'; }
+
   function macroTiles(list) {
-    var withM = list.filter(function (e) { return e.protein != null || e.carbs != null || e.fat != null || e.sugar != null; });
-    if (!withM.length) return [];
-    var note = withM.length < list.length ? 'from ' + withM.length + ' of ' + list.length + ' entries' : '';
-    return [['Protein', 'protein'], ['Carbs', 'carbs'], ['Sugar', 'sugar'], ['Fat', 'fat']].map(function (m) {
-      return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[0] }), el('div', { class: 'v', text: fmt1(sum(withM, m[1])) + ' g' }), note ? el('div', { class: 'n', text: note }) : null]);
-    });
+    return NUTRIENTS.map(function (m) {
+      var has = list.filter(function (e) { return e[m[0]] != null; });
+      if (!has.length) return null;
+      var note = has.length < list.length ? 'from ' + has.length + ' of ' + list.length + ' entries' : '';
+      return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(sum(has, m[0])) }), note ? el('div', { class: 'n', text: note }) : null]);
+    }).filter(Boolean);
   }
 
   function hbars(rows, total) {
@@ -401,7 +407,7 @@
   }
 
   function entryRow(e) {
-    var hasM = e.protein != null || e.carbs != null || e.fat != null || e.sugar != null;
+    var known = NUTRIENTS.filter(function (k) { return e[k[0]] != null; });
     return el('details', { class: 'entry' }, [
       el('summary', null, [
         el('span', { class: 'name' }, [e.food,
@@ -410,8 +416,8 @@
         el('span', { class: 'kcal tnum', text: fmt(e.calories) + ' kcal' })
       ]),
       el('div', { class: 'detail' }, [
-        hasM ? el('div', { class: 'macros' }, [['protein', 'Protein'], ['carbs', 'Carbs'], ['sugar', 'Sugar'], ['fat', 'Fat']].map(function (k) {
-          return el('div', null, [el('b', { class: 'tnum', text: e[k[0]] == null ? '—' : fmt1(e[k[0]]) + ' g' }), el('span', { text: k[1] })]);
+        known.length ? el('div', { class: 'macros' }, known.map(function (k) {
+          return el('div', null, [el('b', { class: 'tnum', text: fmtG(e[k[0]]) }), el('span', { text: k[1] })]);
         })) : null,
         el('div', { class: 'ev-h', text: 'Evidence' }),
         e.sources.length

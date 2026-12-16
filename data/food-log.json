@@ -7,25 +7,41 @@
       "food": "Chickenburger (McDonald's Germany)",
       "amount": "1 burger (127 g)",
       "calories": 293,
-      "note": "Calories and sugar from third-party listings of McDonald's Germany figures, read via web search summaries; McDonald's own page could not be checked.",
+      "note": "Calories, protein, carbs and fat: 127 g portion per FatSecret and NutriScan. Sugar: CalorieOrder, same portion. Saturated fat, fiber and salt: Yazio, whose listing is 324 kcal, so those may be a little high for this portion. All read from web search summaries; McDonald's own page blocks this environment.",
       "sugar": 11,
       "sources": [
         {
+          "label": "FatSecret: McDonald's Chickenburger",
+          "url": "https://www.fatsecret.de/Kalorien-Ern%C3%A4hrung/mcdonalds/chickenburger/1-portion",
+          "detail": "Per portion (127 g): 293 kcal, 11 g protein, 34 g carbs, 8.7 g fat"
+        },
+        {
+          "label": "NutriScan: McDonald's nutrition calculator",
+          "url": "https://nutriscan.app/de/calculators/mcdonalds-nutrition-calculator",
+          "detail": "293 kcal, 11 g / 34 g / 8.7 g; says it uses McDonald's Germany figures"
+        },
+        {
           "label": "CalorieOrder: McDonald's Germany nutrition calculator",
           "url": "https://calorieorder.com/mcdonalds-germany-nutrition-calculator/",
-          "detail": "Per 127 g portion: 293 kcal, 11 g sugar (says it uses McDonald's Germany portion tables)"
+          "detail": "Per 127 g portion: 293 kcal, 11 g sugar"
         },
         {
           "label": "Yazio: Chickenburger, McDonald's",
           "url": "https://www.yazio.com/de/kalorientabelle/chickenburger-mc-donalds.html",
-          "detail": "11.2 g sugar, but listed at 324 kcal, so the portion may differ"
+          "detail": "1.7 g saturated fat, 2.3 g fiber, 1.5 g salt (listing is 324 kcal, portion may differ)"
         },
         {
           "label": "McDonald's Germany: Chickenburger",
           "url": "https://www.mcdonalds.com/de/de-de/product/chickenburger-2401.html",
-          "detail": "official page; not checked (blocks automated access)"
+          "detail": "official page; not readable from here (blocks this environment)"
         }
-      ]
+      ],
+      "protein": 11,
+      "carbs": 34,
+      "fat": 8.7,
+      "satFat": 1.7,
+      "fiber": 2.3,
+      "salt": 1.5
     },
     {
       "date": "2026-12-16",
@@ -41,10 +57,12 @@
         {
           "label": "Bottle nutrition label (photo)",
           "url": "data/evidence/2026-12-16-fuze-tea-label.jpg",
-          "detail": "Per 400 ml: 116 kcal, 28 g carbs, 28 g sugar, 0.12 g salt"
+          "detail": "Per 400 ml: 488 kJ / 116 kcal, 0 g fat, 0 g saturated fat, 28 g carbs, 28 g sugar, 0 g protein, 0.12 g salt"
         }
       ],
-      "sugar": 28
+      "sugar": 28,
+      "satFat": 0,
+      "salt": 0.12
     }
   ]
 }
