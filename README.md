@@ -7,6 +7,30 @@ calories in yourself.
 
 **Live:** https://mnguyen36.github.io/calorai/
 
+## Food diary (`diary.html`)
+
+A read-only page that shows what I've eaten, straight from `data/food-log.json` in this
+repo. I tell Claude what I ate, Claude adds the entries and commits the file, and the
+page picks them up on the next deploy. It shows today's total against the goal, a
+7-day bar chart, and every logged day grouped by meal, newest first.
+
+```json
+{
+  "goal": 2000,
+  "entries": [
+    { "date": "2026-12-16", "meal": "breakfast", "food": "Oatmeal with banana",
+      "amount": "1 bowl", "calories": 320, "note": "estimate" }
+  ]
+}
+```
+
+`date` (YYYY-MM-DD), `food` and `calories` are required; `meal` defaults to `snack`;
+`amount` and `note` are optional. Malformed entries are skipped rather than breaking the
+page. The page needs to be served (GitHub Pages or `python3 -m http.server`), because
+browsers won't let a page opened from disk read the JSON file.
+
+This is separate from the tracker app below, whose log lives in browser storage.
+
 ## Features
 
 - **Food lookup.** Start typing and pick from 186 common foods with real per-100 g energy

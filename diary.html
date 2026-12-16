@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CalorAI food diary — what I ate, read from data/food-log.json.">
+  <title>CalorAI · Food diary</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥑</text></svg>">
+  <style>
+    :root {
+      --bg: #f6f7f9; --surface: #fff; --surface-2: #f0f2f5; --border: #e2e5ea;
+      --text: #16191d; --text-dim: #626b78; --accent: #2e9e6b; --accent-soft: rgba(46,158,107,.14);
+      --over: #d97706; --radius: 14px;
+      --shadow: 0 1px 2px rgba(16,20,26,.06), 0 8px 24px rgba(16,20,26,.06);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1216; --surface: #171b21; --surface-2: #1f242c; --border: #2a313a;
+        --text: #e8ecf1; --text-dim: #9099a6; --accent: #45c98c; --accent-soft: rgba(69,201,140,.16);
+        --over: #f0a742; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 16px 64px; background: var(--bg); color: var(--text);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
+    .brand small { font-weight: 500; color: var(--text-dim); font-size: 15px; }
+    header a { color: var(--text-dim); font-size: 14px; text-decoration: none; }
+    header a:hover { color: var(--accent); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 14px;
+    }
+    h2 { font-size: 15px; margin: 0 0 12px; }
+    .dim { color: var(--text-dim); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* Today */
+    .today-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .big { font-size: 40px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+    .big .unit { font-size: 15px; font-weight: 500; color: var(--text-dim); margin-left: 4px; letter-spacing: 0; }
+    .bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 12px 0 8px; }
+    .bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .4s; }
+    .bar.over > span { background: var(--over); }
+    .bar.thin { height: 6px; margin: 6px 0 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+    .stat dt { font-size: 12px; color: var(--text-dim); }
+    .stat dd { margin: 2px 0 0; font-weight: 650; font-size: 17px; }
+
+    /* Week chart */
+    .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 140px; }
+    .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .col .v { font-size: 11px; color: var(--text-dim); }
+    .col .b { width: 100%; max-width: 36px; border-radius: 6px 6px 3px 3px; background: var(--accent); min-height: 2px; }
+    .col .b.over { background: var(--over); }
+    .col .b.none { background: var(--surface-2); }
+    .col .d { font-size: 12px; color: var(--text-dim); }
+    .col.is-today .d { color: var(--text); font-weight: 650; }
+    .week-wrap { position: relative; }
+    .goal-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-dim); opacity: .45; pointer-events: none; }
+
+    /* Days */
+    .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .day-head h3 { margin: 0; font-size: 16px; }
+    .day-total { font-weight: 650; white-space: nowrap; }
+    .meal { margin-top: 14px; }
+    .meal-name { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650;
+                 text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim);
+                 border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    ul.items { list-style: none; margin: 0; padding: 0; }
+    ul.items li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+    ul.items li:last-child { border-bottom: 0; }
+    .item-name { min-width: 0; }
+    .item-amount, .item-note { display: block; font-size: 13px; color: var(--text-dim); }
+    .item-note { font-style: italic; }
+    .item-kcal { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .empty { text-align: center; color: var(--text-dim); padding: 28px 20px; }
+    .error { border-color: var(--over); }
+    footer { text-align: center; font-size: 13px; color: var(--text-dim); margin-top: 24px; }
+    code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span aria-hidden="true">🥑</span> CalorAI <small>· food diary</small></div>
+      <a href="./">Tracker app →</a>
+    </header>
+
+    <main id="app"><p class="card empty">Loading…</p></main>
+
+    <footer>Read from <code>data/food-log.json</code> in the repo.</footer>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DATA_URL = 'data/food-log.json';
+  var MEAL_ORDER = ['breakfast', 'lunch', 'dinner', 'snack'];
+  var app = document.getElementById('app');
+
+  // ---------- helpers ----------
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else if (k === 'style') n.style.cssText = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (children || []).forEach(function (c) { if (c) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function fmt(n) { return Math.round(n).toLocaleString(); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isoLocal(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n) { var c = new Date(d); c.setDate(c.getDate() + n); return c; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  var today = isoLocal(new Date());
+  var yesterday = isoLocal(addDays(new Date(), -1));
+
+  function dayLabel(iso) {
+    var d = parseISO(iso);
+    var long = d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric',
+      year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+    if (iso === today) return 'Today · ' + long;
+    if (iso === yesterday) return 'Yesterday · ' + long;
+    return long;
+  }
+
+  // Keep only well-formed entries so a typo in the JSON can't break the page.
+  function clean(raw) {
+    var goal = Number(raw && raw.goal);
+    if (!isFinite(goal) || goal <= 0) goal = 2000;
+    var entries = (raw && Array.isArray(raw.entries) ? raw.entries : []).filter(function (e) {
+      return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.food === 'string' && e.food.trim() &&
+             isFinite(Number(e.calories)) && Number(e.calories) >= 0;
+    }).map(function (e) {
+      return {
+        date: e.date,
+        meal: (typeof e.meal === 'string' && e.meal.trim() ? e.meal.trim().toLowerCase() : 'snack'),
+        food: e.food.trim(),
+        amount: typeof e.amount === 'string' ? e.amount.trim() : '',
+        note: typeof e.note === 'string' ? e.note.trim() : '',
+        calories: Number(e.calories)
+      };
+    });
+    return { goal: goal, entries: entries };
+  }
+
+  function groupByDay(entries) {
+    var days = {};
+    entries.forEach(function (e) { (days[e.date] = days[e.date] || []).push(e); });
+    return days;
+  }
+  function sum(list) { return list.reduce(function (t, e) { return t + e.calories; }, 0); }
+
+  function progressBar(value, goal, thin) {
+    var pct = Math.min(100, goal ? value / goal * 100 : 0);
+    return el('div', { class: 'bar' + (thin ? ' thin' : '') + (value > goal ? ' over' : ''),
+                       role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(goal),
+                       'aria-valuenow': String(Math.round(value)) },
+      [el('span', { style: 'width:' + pct + '%' })]);
+  }
+
+  // ---------- sections ----------
+  function todayCard(data, days) {
+    var eaten = sum(days[today] || []);
+    var left = data.goal - eaten;
+    var loggedDays = Object.keys(days).filter(function (d) { return d <= today; });
+    var avg = loggedDays.length ? sum(loggedDays.reduce(function (a, d) { return a.concat(days[d]); }, [])) / loggedDays.length : 0;
+
+    return el('section', { class: 'card' }, [
+      el('div', { class: 'today-top' }, [
+        el('div', null, [
+          el('div', { class: 'dim', text: 'Today' }),
+          el('div', { class: 'big num' }, [fmt(eaten), el('span', { class: 'unit', text: 'kcal' })])
+        ]),
+        el('div', { class: 'dim num', text: left >= 0 ? fmt(left) + ' left of ' + fmt(data.goal)
+                                                         : fmt(-left) + ' over ' + fmt(data.goal) })
+      ]),
+      progressBar(eaten, data.goal),
+      el('dl', { class: 'stats' }, [
+        el('div', { class: 'stat' }, [el('dt', { text: 'Daily goal' }), el('dd', { class: 'num', text: fmt(data.goal) })]),
+        el('div', { class: 'stat' }, [el('dt', { text: 'Days logged' }), el('dd', { class: 'num', text: String(loggedDays.length) })]),
+        el('div', { class: 'stat' }, [el('dt', { text: 'Daily average' }), el('dd', { class: 'num', text: loggedDays.length ? fmt(avg) : '—' })])
+      ])
+    ]);
+  }
+
+  function weekCard(data, days) {
+    var cols = [], max = data.goal;
+    var totals = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = addDays(new Date(), -i), iso = isoLocal(d);
+      var t = days[iso] ? sum(days[iso]) : null;
+      totals.push({ iso: iso, d: d, t: t });
+      if (t > max) max = t;
+    }
+    var CHART_H = 96; // px available to bars
+    totals.forEach(function (x) {
+      var h = x.t == null ? 2 : Math.max(2, x.t / max * CHART_H);
+      cols.push(el('div', { class: 'col' + (x.iso === today ? ' is-today' : ''),
+                            title: x.t == null ? 'Nothing logged' : fmt(x.t) + ' kcal' }, [
+        el('span', { class: 'v num', text: x.t == null ? '' : fmt(x.t) }),
+        el('span', { class: 'b' + (x.t == null ? ' none' : x.t > data.goal ? ' over' : ''), style: 'height:' + h + 'px' }),
+        el('span', { class: 'd', text: x.d.toLocaleDateString(undefined, { weekday: 'short' }) })
+      ]));
+    });
+    // Bars sit above an 18px day label; the goal line is drawn at goal height.
+    var goalBottom = 18 + 4 + data.goal / max * CHART_H;
+    return el('section', { class: 'card' }, [
+      el('h2', { text: 'Last 7 days' }),
+      el('div', { class: 'week-wrap' }, [
+        el('div', { class: 'week' }, cols),
+        el('div', { class: 'goal-line', style: 'bottom:' + goalBottom + 'px', title: 'Goal ' + fmt(data.goal) })
+      ])
+    ]);
+  }
+
+  function dayCard(iso, list, goal) {
+    var total = sum(list);
+    var meals = {};
+    list.forEach(function (e) { (meals[e.meal] = meals[e.meal] || []).push(e); });
+    var order = MEAL_ORDER.filter(function (m) { return meals[m]; })
+      .concat(Object.keys(meals).filter(function (m) { return MEAL_ORDER.indexOf(m) < 0; }));
+
+    return el('section', { class: 'card' }, [
+      el('div', { class: 'day-head' }, [
+        el('h3', { text: dayLabel(iso) }),
+        el('span', { class: 'day-total num' }, [fmt(total) + ' ', el('span', { class: 'dim', text: '/ ' + fmt(goal) + ' kcal' })])
+      ]),
+      progressBar(total, goal, true)
+    ].concat(order.map(function (m) {
+      return el('div', { class: 'meal' }, [
+        el('div', { class: 'meal-name' }, [el('span', { text: cap(m) }), el('span', { class: 'num', text: fmt(sum(meals[m])) })]),
+        el('ul', { class: 'items' }, meals[m].map(function (e) {
+          return el('li', null, [
+            el('span', { class: 'item-name' }, [
+              e.food,
+              e.amount ? el('span', { class: 'item-amount', text: e.amount }) : null,
+              e.note ? el('span', { class: 'item-note', text: e.note }) : null
+            ]),
+            el('span', { class: 'item-kcal', text: fmt(e.calories) + ' kcal' })
+          ]);
+        }))
+      ]);
+    })));
+  }
+
+  function render(data) {
+    var days = groupByDay(data.entries);
+    var dates = Object.keys(days).sort().reverse();
+    app.textContent = '';
+    app.appendChild(todayCard(data, days));
+    app.appendChild(weekCard(data, days));
+    if (!dates.length) {
+      app.appendChild(el('p', { class: 'card empty', text: 'Nothing logged yet. Tell Claude what you ate and it will show up here.' }));
+      return;
+    }
+    dates.forEach(function (iso) { app.appendChild(dayCard(iso, days[iso], data.goal)); });
+  }
+
+  function showError(msg) {
+    app.textContent = '';
+    app.appendChild(el('div', { class: 'card empty error' }, [
+      el('p', { text: 'Couldn’t load the food log.' }),
+      el('p', { class: 'dim', text: msg })
+    ]));
+  }
+
+  fetch(DATA_URL, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' fetching ' + DATA_URL); return r.json(); })
+    .then(function (raw) { render(clean(raw)); })
+    .catch(function (err) {
+      showError(location.protocol === 'file:'
+        ? 'Browsers block reading local files from a page opened directly. Serve the folder instead: python3 -m http.server 8000'
+        : String(err.message || err));
+    });
+})();
+</script>
+</body>
+</html>
