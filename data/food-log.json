@@ -165,6 +165,28 @@
           "detail": "Per 100 ml: 136 kJ / 32 kcal, 7.7 g carbs, 7.6 g sugar, 0.02 g salt; per 250 ml: 80 kcal, 19 g sugar"
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Adelholzener Apfelschorle",
+      "amount": "1 bottle (500 ml)",
+      "calories": 110,
+      "protein": 0,
+      "carbs": 26.5,
+      "sugar": 25,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0,
+      "note": "From the bottle's nutrition label, whole 0.5 L bottle. Fat and protein are listed as under 0.5 g and salt under 0.01 g per 100 ml, recorded as 0.",
+      "sources": [
+        {
+          "label": "Bottle nutrition label (photo)",
+          "url": "data/evidence/2026-12-16-adelholzener-apfelschorle.jpg",
+          "detail": "Per 100 ml: 94 kJ / 22 kcal, fat <0.5 g, sat. fat <0.1 g, 5.3 g carbs, 5.0 g sugar, protein <0.5 g, salt <0.01 g"
+        }
+      ]
     }
   ],
   "activity": [
