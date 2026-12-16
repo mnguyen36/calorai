@@ -171,6 +171,11 @@
     .tooltip b { display: block; font-size: 16px; }
     .tooltip .t { color: var(--ink-2); }
     footer { text-align: center; font-size: 13px; color: var(--ink-2); margin-top: 22px; }
+    .freshness { margin: 0 0 8px; }
+    .freshness button { font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: var(--surface);
+                        border: 1px solid var(--border); border-radius: 8px; padding: 3px 10px; margin-left: 6px; cursor: pointer; }
+    .freshness button:hover { border-color: var(--accent); }
+    main.reloading { opacity: .55; transition: opacity .15s; }
     footer code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
     kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
     @media (max-width: 520px) {
@@ -205,6 +210,7 @@
     <main id="app"><p class="card empty">Loading…</p></main>
 
     <footer>
+      <p id="freshness" class="freshness"></p>
       Read from <code>data/food-log.json</code> in the repo.
       Keys: <kbd>←</kbd> <kbd>→</kbd> move · <kbd>d</kbd> <kbd>w</kbd> <kbd>m</kbd> zoom · <kbd>t</kbd> today
     </footer>
@@ -654,18 +660,43 @@
     else if (map[e.key]) location.hash = href(map[e.key], r.date);
   });
 
-  fetch(DATA_URL, { cache: 'no-store' })
-    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status + ' fetching ' + DATA_URL); return res.json(); })
-    .then(function (raw) { ALL = clean(raw); render(); })
-    .catch(function (err) {
-      app.textContent = '';
-      app.appendChild(el('div', { class: 'card empty' }, [
-        el('p', { text: 'Couldn’t load the food log.' }),
-        el('p', { class: 'dim', text: location.protocol === 'file:'
-          ? 'Browsers block reading local files from a page opened directly. Serve the folder instead: python3 -m http.server 8000'
-          : String(err.message || err) })
-      ]));
-    });
+  // Phones restore tabs from memory and GitHub Pages lets its CDN and browsers cache
+  // files for ~10 minutes, so ask for a fresh copy every time (the timestamp makes each
+  // request unique) and reload whenever the tab comes back into view.
+  var loadedAt = 0, loading = false;
+  function showFreshness() {
+    var f = document.getElementById('freshness');
+    f.textContent = '';
+    if (loadedAt) {
+      var last = ALL && ALL.entries.length ? ALL.entries[ALL.entries.length - 1] : null;
+      f.appendChild(document.createTextNode('Loaded ' + new Date(loadedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) +
+        (last ? ' · latest entry: ' + last.food + ' (' + fmtDate(parseISO(last.date), { month: 'short', day: 'numeric' }) + ')' : '')));
+    }
+    f.appendChild(el('button', { type: 'button', onclick: function () { load(true); }, text: loading ? 'Refreshing…' : '↻ Refresh' }));
+  }
+  function load(force) {
+    if (loading || (!force && Date.now() - loadedAt < 30000)) return;
+    loading = true;
+    if (ALL) app.classList.add('reloading');   // keep the old view while fetching: no flash
+    showFreshness();
+    fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status + ' fetching ' + DATA_URL); return res.json(); })
+      .then(function (raw) { ALL = clean(raw); loadedAt = Date.now(); render(); })
+      .catch(function (err) {
+        if (ALL) return;   // keep showing what we have if a refresh fails
+        app.textContent = '';
+        app.appendChild(el('div', { class: 'card empty' }, [
+          el('p', { text: 'Couldn’t load the food log.' }),
+          el('p', { class: 'dim', text: location.protocol === 'file:'
+            ? 'Browsers block reading local files from a page opened directly. Serve the folder instead: python3 -m http.server 8000'
+            : String(err.message || err) })
+        ]));
+      })
+      .then(function () { loading = false; app.classList.remove('reloading'); showFreshness(); });
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) load(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(false); });
+  load(true);
 })();
 </script>
 </body>
