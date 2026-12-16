@@ -94,8 +94,9 @@ always win over looked-up ones.
 
 The date defaults to today and the meal to the time of day, both in `CALORAI_TZ`
 (default `Europe/Berlin`). `--photo` copies an image into `data/evidence/` and cites it.
-`--push` commits the change and pushes it to the current branch and the repository's
-default branch, and refuses if either has commits the checkout lacks. `--dry-run` prints
+Every add or remove on `data/food-log.json` is committed and pushed to the current
+branch and the repository's default branch (`--no-push` skips it for one run); the push
+is refused if either branch has commits the checkout lacks. `--dry-run` prints
 the entry without saving. `scripts/test_log_food.py` replays the entries logged so far
 through the script and checks they come out identical to `data/food-log.json`, then
 tests the lookups (Open Food Facts only when it's reachable).

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Add, list and remove entries in data/food-log.json, and publish them.
 
+Changes to data/food-log.json are committed and pushed unless --no-push is given.
+
 Examples
   # add a food, today's date and a meal picked from the time of day
   scripts/log_food.py add "Chickenburger (McDonald's Germany)" 293 --amount "1 burger (127 g)" \
@@ -185,6 +187,13 @@ def publish(paths, message, trailers):
     print(f"committed {git('rev-parse', '--short', 'HEAD')} and pushed to {', '.join(targets)}")
 
 
+def should_push(a):
+    """Entries in the real log are always published unless --no-push; other files never are unless --push."""
+    if a.push is not None:
+        return a.push
+    return Path(a.file).resolve() == DEFAULT_FILE.resolve()
+
+
 # ---------- commands ----------
 def show_candidates(cands, picked):
     for i, c in enumerate(cands, 1):
@@ -328,7 +337,7 @@ def cmd_add(a):
     print("added:")
     print(describe(len(data["entries"]), entry))
     print(day_summary(data, date).splitlines()[-1])
-    if a.push:
+    if should_push(a):
         publish(files, f"Log {entry['food']} ({fmt_num(entry['calories'])} kcal) on {date}", a.trailer or [])
 
 
@@ -345,7 +354,7 @@ def cmd_remove(a):
     save(a.file, data)
     print("removed:")
     print(describe(a.number, e))
-    if a.push:
+    if should_push(a):
         publish([Path(a.file)], f"Remove {e['food']} ({fmt_num(e['calories'])} kcal) from {e['date']}", a.trailer or [])
 
 
@@ -355,7 +364,9 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
 
     pub = argparse.ArgumentParser(add_help=False)
-    pub.add_argument("--push", action="store_true", help="commit and push to this branch and the default branch")
+    pub.add_argument("--push", action=argparse.BooleanOptionalAction, default=None,
+                     help="commit and push to this branch and the default branch "
+                          "(default: on for data/food-log.json, off for any other --file)")
     pub.add_argument("--trailer", action="append", help="line appended to the commit message (repeatable)")
 
     ad = sub.add_parser("add", parents=[pub], help="add an entry")
