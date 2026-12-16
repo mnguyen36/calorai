@@ -1,4 +1,13 @@
 {
   "goal": 2000,
-  "entries": []
+  "entries": [
+    {
+      "date": "2026-12-16",
+      "meal": "breakfast",
+      "food": "Chickenburger (McDonald's Germany)",
+      "amount": "1 burger (127 g)",
+      "calories": 293,
+      "note": "McDonald's DE figure via third-party listings; 11 g protein, 34 g carbs, 8.7 g fat"
+    }
+  ]
 }
