@@ -7,13 +7,23 @@
       "food": "Chickenburger (McDonald's Germany)",
       "amount": "1 burger (127 g)",
       "calories": 293,
-      "note": "McDonald's DE figure via third-party listings; 11 g protein, 34 g carbs, 8.7 g fat",
-      "sugar": 11.2,
+      "note": "Calories and sugar from third-party listings of McDonald's Germany figures, read via web search summaries; McDonald's own page could not be checked.",
+      "sugar": 11,
       "sources": [
+        {
+          "label": "CalorieOrder: McDonald's Germany nutrition calculator",
+          "url": "https://calorieorder.com/mcdonalds-germany-nutrition-calculator/",
+          "detail": "Per 127 g portion: 293 kcal, 11 g sugar (says it uses McDonald's Germany portion tables)"
+        },
         {
           "label": "Yazio: Chickenburger, McDonald's",
           "url": "https://www.yazio.com/de/kalorientabelle/chickenburger-mc-donalds.html",
-          "detail": "11.2 g sugar; this listing gives 324 kcal, so the portion may differ from the 127 g used for the calories"
+          "detail": "11.2 g sugar, but listed at 324 kcal, so the portion may differ"
+        },
+        {
+          "label": "McDonald's Germany: Chickenburger",
+          "url": "https://www.mcdonalds.com/de/de-de/product/chickenburger-2401.html",
+          "detail": "official page; not checked (blocks automated access)"
         }
       ]
     },
