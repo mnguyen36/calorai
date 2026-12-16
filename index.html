@@ -157,7 +157,7 @@
     .kcal { white-space: nowrap; font-weight: 600; }
     .chip { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 1px 7px; margin-left: 6px; background: var(--surface-2); color: var(--ink-2); vertical-align: 1px; }
     .detail { padding: 2px 0 14px 14px; font-size: 14px; }
-    .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 120px)); gap: 8px; margin-bottom: 10px; }
+    .macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .macros div { background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
     .macros b { display: block; font-size: 15px; }
     .macros span { font-size: 12px; color: var(--ink-2); }
@@ -261,7 +261,7 @@
         amount: typeof e.amount === 'string' ? e.amount.trim() : '',
         note: typeof e.note === 'string' ? e.note.trim() : '',
         calories: num(e.calories),
-        protein: num(e.protein), carbs: num(e.carbs), fat: num(e.fat),
+        protein: num(e.protein), carbs: num(e.carbs), fat: num(e.fat), sugar: num(e.sugar),
         sources: (Array.isArray(e.sources) ? e.sources : []).map(function (s) {
           var url = s && safeUrl(s.url);
           return url ? { url: url, label: typeof s.label === 'string' && s.label.trim() ? s.label.trim() : new URL(url).hostname, detail: typeof s.detail === 'string' ? s.detail.trim() : '' } : null;
@@ -321,10 +321,10 @@
   function overTag(total) { return total > DATA.goal ? el('span', { class: 'over-tag', text: fmt(total - DATA.goal) + ' over' }) : null; }
 
   function macroTiles(list) {
-    var withM = list.filter(function (e) { return e.protein != null || e.carbs != null || e.fat != null; });
+    var withM = list.filter(function (e) { return e.protein != null || e.carbs != null || e.fat != null || e.sugar != null; });
     if (!withM.length) return [];
     var note = withM.length < list.length ? 'from ' + withM.length + ' of ' + list.length + ' entries' : '';
-    return [['Protein', 'protein'], ['Carbs', 'carbs'], ['Fat', 'fat']].map(function (m) {
+    return [['Protein', 'protein'], ['Carbs', 'carbs'], ['Sugar', 'sugar'], ['Fat', 'fat']].map(function (m) {
       return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[0] }), el('div', { class: 'v', text: fmt1(sum(withM, m[1])) + ' g' }), note ? el('div', { class: 'n', text: note }) : null]);
     });
   }
@@ -401,7 +401,7 @@
   }
 
   function entryRow(e) {
-    var hasM = e.protein != null || e.carbs != null || e.fat != null;
+    var hasM = e.protein != null || e.carbs != null || e.fat != null || e.sugar != null;
     return el('details', { class: 'entry' }, [
       el('summary', null, [
         el('span', { class: 'name' }, [e.food,
@@ -410,7 +410,7 @@
         el('span', { class: 'kcal tnum', text: fmt(e.calories) + ' kcal' })
       ]),
       el('div', { class: 'detail' }, [
-        hasM ? el('div', { class: 'macros' }, [['protein', 'Protein'], ['carbs', 'Carbs'], ['fat', 'Fat']].map(function (k) {
+        hasM ? el('div', { class: 'macros' }, [['protein', 'Protein'], ['carbs', 'Carbs'], ['sugar', 'Sugar'], ['fat', 'Fat']].map(function (k) {
           return el('div', null, [el('b', { class: 'tnum', text: e[k[0]] == null ? '—' : fmt1(e[k[0]]) + ' g' }), el('span', { text: k[1] })]);
         })) : null,
         el('div', { class: 'ev-h', text: 'Evidence' }),

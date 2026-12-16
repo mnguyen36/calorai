@@ -25,7 +25,8 @@
           "url": "data/evidence/2026-12-16-fuze-tea-label.jpg",
           "detail": "Per 400 ml: 116 kcal, 28 g carbs, 28 g sugar, 0.12 g salt"
         }
-      ]
+      ],
+      "sugar": 28
     }
   ]
 }
