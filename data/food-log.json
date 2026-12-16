@@ -88,6 +88,29 @@
           "detail": "What was eaten; the calories are an estimate from typical values"
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Beef steak (sirloin assumed)",
+      "amount": "200 g, cooked weight",
+      "calories": 412,
+      "protein": 58,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "fat": 19,
+      "satFat": 7.6,
+      "salt": 0.3,
+      "note": "Estimate. Calories from the built-in USDA figure for cooked sirloin (206 kcal/100 g); macros are typical cooked-sirloin values (~29 g protein, ~9.5 g fat per 100 g), salt unseasoned. A fattier cut like ribeye would be ~580 kcal; if 200 g was the raw weight, ~310 kcal.",
+      "sources": [
+        {
+          "label": "USDA FoodData Central (CalorAI built-in list): Steak, sirloin, cooked",
+          "url": "https://fdc.nal.usda.gov/food-search?query=Steak%2C%20sirloin%2C%20cooked",
+          "detail": "206 kcal per 100 g; logged 200 g"
+        }
+      ]
     }
   ]
 }
