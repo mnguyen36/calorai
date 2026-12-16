@@ -65,6 +65,29 @@
       "sugar": 28,
       "satFat": 0,
       "salt": 0.12
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Pretzel sandwich with cheese, mayo, lettuce, tomato (half)",
+      "amount": "½ sesame pretzel roll sandwich (~55 g roll, 1 cheese slice)",
+      "calories": 265,
+      "protein": 10.3,
+      "carbs": 28.6,
+      "sugar": 1.6,
+      "fiber": 1.8,
+      "fat": 12.5,
+      "satFat": 4.4,
+      "salt": 1.4,
+      "note": "Estimate, likely 230–320 kcal. Assumed for the half: ~55 g sesame pretzel roll (~150 kcal), 1 slice Gouda-type cheese ~20 g (~70 kcal), ~6 g mayo (~40 kcal), lettuce/tomato/cucumber (~5 kcal). Typical values, not looked up.",
+      "sources": [
+        {
+          "label": "Photo of the sandwich",
+          "url": "data/evidence/2026-12-16-pretzel-sandwich-with-cheese-mayo-lettuc.jpg",
+          "detail": "What was eaten; the calories are an estimate from typical values"
+        }
+      ]
     }
   ]
 }
