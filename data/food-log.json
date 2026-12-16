@@ -166,5 +166,25 @@
         }
       ]
     }
+  ],
+  "activity": [
+    {
+      "date": "2026-12-16",
+      "source": "Google Fit",
+      "asOf": "17:49",
+      "burned": 2349,
+      "steps": 8169,
+      "distanceKm": 5.2,
+      "moveMin": 112,
+      "heartPts": 3,
+      "distanceMi": 3.23,
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-16-google-fit-activity.png",
+          "detail": "2,349 Cal, 8,169 steps, 3.23 mi, 112 Move Min, 3 Heart Pts"
+        }
+      ]
+    }
   ]
 }
