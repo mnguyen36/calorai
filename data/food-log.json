@@ -127,6 +127,22 @@
       "satFat": 4,
       "salt": 3,
       "note": "Estimate, likely 330–450 kcal. Assumed: ~150 g cooked rice noodles (~165 kcal), ~70 g beef (~140 kcal), ~350 ml broth (~50 kcal), herbs/onion/bean sprouts (~15 kcal). Hoisin sauce adds ~35 kcal and ~7 g sugar per tablespoon. Salt is high because of the broth. Typical values, not looked up."
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Sugar cane juice, fresh (medium)",
+      "amount": "1 medium cup (~350 ml juice, with ice)",
+      "calories": 250,
+      "protein": 0.5,
+      "carbs": 62,
+      "sugar": 60,
+      "fiber": 0,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.05,
+      "note": "Estimate, likely 180–330 kcal. Fresh-pressed cane juice is about 18–20% sugar (~70–75 kcal per 100 ml); assumed ~350 ml of juice in a medium cup once the ice is taken out. Typical values, not looked up."
     }
   ]
 }
