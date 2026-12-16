@@ -111,6 +111,22 @@
           "detail": "206 kcal per 100 g; logged 200 g"
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "snack",
+      "category": "food",
+      "food": "Beef pho (small bowl)",
+      "amount": "1 small bowl (~150 g noodles, ~70 g beef, ~350 ml broth)",
+      "calories": 380,
+      "protein": 22,
+      "carbs": 45,
+      "sugar": 3,
+      "fiber": 1.5,
+      "fat": 10,
+      "satFat": 4,
+      "salt": 3,
+      "note": "Estimate, likely 330–450 kcal. Assumed: ~150 g cooked rice noodles (~165 kcal), ~70 g beef (~140 kcal), ~350 ml broth (~50 kcal), herbs/onion/bean sprouts (~15 kcal). Hoisin sauce adds ~35 kcal and ~7 g sugar per tablespoon. Salt is high because of the broth. Typical values, not looked up."
     }
   ]
 }
