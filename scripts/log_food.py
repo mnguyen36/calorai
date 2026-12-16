@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""Add, list and remove entries in data/food-log.json, and publish them.
+
+Examples
+  # add a food, today's date and a meal picked from the time of day
+  scripts/log_food.py add "Chickenburger (McDonald's Germany)" 293 --amount "1 burger (127 g)" \
+      --protein 11 --carbs 34 --sugar 11 --fat 8.7 \
+      --source "FatSecret|https://www.fatsecret.de/...|Per 127 g: 293 kcal"
+
+  # add a drink with a label photo as evidence, then commit and push
+  scripts/log_food.py add "FUZE Tea Peach" 116 --drink --amount "1 bottle (400 ml)" \
+      --carbs 28 --sugar 28 --photo ~/label.jpg --push
+
+  scripts/log_food.py list                # today's entries with their numbers
+  scripts/log_food.py list 2026-12-16
+  scripts/log_food.py remove 3 --push     # remove entry #3 as numbered by `list`
+
+Dates and the default meal use the CALORAI_TZ time zone (default Europe/Berlin).
+Uses only the Python standard library.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
+
+REPO = Path(__file__).resolve().parent.parent
+DEFAULT_FILE = REPO / "data" / "food-log.json"
+EVIDENCE_DIR = REPO / "data" / "evidence"
+TZ = ZoneInfo(os.environ.get("CALORAI_TZ", "Europe/Berlin"))
+MEALS = ("breakfast", "lunch", "dinner", "snack")
+# (json key, flag, label) — grams
+NUTRIENTS = (("protein", "protein", "protein"), ("carbs", "carbs", "carbs"), ("sugar", "sugar", "sugar"),
+             ("fiber", "fiber", "fiber"), ("fat", "fat", "fat"), ("satFat", "sat-fat", "sat. fat"),
+             ("salt", "salt", "salt"))
+KEY_ORDER = ("date", "meal", "category", "food", "amount", "calories") + tuple(n[0] for n in NUTRIENTS) + ("note", "sources")
+
+
+def die(msg):
+    print(f"error: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def now():
+    return datetime.now(TZ)
+
+
+def meal_for_hour(h):
+    if 4 <= h < 11:
+        return "breakfast"
+    if 11 <= h < 15:
+        return "lunch"
+    if 17 <= h < 22:
+        return "dinner"
+    return "snack"
+
+
+def load(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        data = {"goal": 2000, "entries": []}
+    except json.JSONDecodeError as e:
+        die(f"{path} is not valid JSON: {e}")
+    if not isinstance(data.get("entries"), list):
+        die(f"{path} has no 'entries' list")
+    return data
+
+
+def save(path, data):
+    Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def tidy(n):
+    """116.0 -> 116, keep 8.7 as is."""
+    return int(n) if float(n).is_integer() else n
+
+
+def fmt_num(n):
+    return f"{n:g}"
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40] or "item"
+
+
+def parse_source(text):
+    parts = [p.strip() for p in text.split("|")]
+    if len(parts) == 1:
+        url, label, detail = parts[0], "", ""
+    else:
+        label, url, detail = parts[0], parts[1], "|".join(parts[2:]).strip()
+    scheme = urlparse(url).scheme
+    if scheme not in ("http", "https"):
+        if scheme or url.startswith("/") or not (REPO / url).is_file():
+            die(f"source URL must be http(s) or a file in the repo, got: {url}")
+    src = {"label": label or (urlparse(url).hostname or Path(url).name), "url": url}
+    if detail:
+        src["detail"] = detail
+    return src
+
+
+def ordered(entry):
+    return {k: entry[k] for k in KEY_ORDER if k in entry} | {k: v for k, v in entry.items() if k not in KEY_ORDER}
+
+
+def describe(i, e):
+    nut = ", ".join(f"{lab} {fmt_num(e[k])} g" for k, _, lab in NUTRIENTS if e.get(k) is not None)
+    amount = f" — {e['amount']}" if e.get("amount") else ""
+    src = len(e.get("sources") or [])
+    return (f"#{i:<3} {e['date']} {e.get('meal', 'snack'):<9} {e.get('category', 'food'):<5} "
+            f"{fmt_num(e['calories']):>6} kcal  {e['food']}{amount}"
+            + (f"\n      {nut}" if nut else "")
+            + f"\n      {src} source{'s' if src != 1 else ''}" + ("" if src else " (estimate)"))
+
+
+def day_summary(data, date):
+    items = [(i, e) for i, e in enumerate(data["entries"], 1) if e.get("date") == date]
+    total = sum(e["calories"] for _, e in items)
+    goal = data.get("goal", 2000)
+    lines = [describe(i, e) for i, e in items] or ["(nothing logged)"]
+    by_cat = {c: sum(e["calories"] for _, e in items if e.get("category", "food") == c) for c in ("food", "drink")}
+    lines.append(f"{date}: {fmt_num(total)} kcal of {goal} "
+                 f"({'%g over' % (total - goal) if total > goal else '%g left' % (goal - total)}) · "
+                 f"food {fmt_num(by_cat['food'])} · drinks {fmt_num(by_cat['drink'])}")
+    return "\n".join(lines)
+
+
+# ---------- git ----------
+def git(*args, check=True):
+    r = subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True)
+    if check and r.returncode != 0:
+        die(f"git {' '.join(args)} failed:\n{r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def default_branch():
+    out = git("ls-remote", "--symref", "origin", "HEAD", check=False)
+    m = re.search(r"ref: refs/heads/(\S+)\s+HEAD", out)
+    return m.group(1) if m else None
+
+
+def publish(paths, message, trailers):
+    """Commit the given files and push to the current branch and the repo's default branch."""
+    branch = git("rev-parse", "--abbrev-ref", "HEAD")
+    targets = [branch]
+    dflt = default_branch()
+    if dflt and dflt != branch:
+        targets.append(dflt)
+    # Refuse to push over commits we don't have, on any target.
+    for t in targets:
+        if git("ls-remote", "--heads", "origin", t, check=False):
+            git("fetch", "-q", "origin", t)
+            if subprocess.run(["git", "merge-base", "--is-ancestor", "FETCH_HEAD", "HEAD"], cwd=REPO).returncode != 0:
+                die(f"origin/{t} has commits this checkout lacks; pull/merge first. Nothing was pushed "
+                    f"(the change is saved locally but not committed).")
+    git("add", *[str(p) for p in paths])
+    msg = message + ("\n\n" + "\n".join(trailers) if trailers else "")
+    git("commit", "-q", "-m", msg)
+    for t in targets:
+        for attempt in range(4):
+            r = subprocess.run(["git", "push", "-q", "origin", f"HEAD:{t}"], cwd=REPO, capture_output=True, text=True)
+            if r.returncode == 0:
+                break
+            time.sleep(2 ** (attempt + 1))
+        else:
+            die(f"push to {t} failed:\n{r.stderr.strip()}")
+    print(f"committed {git('rev-parse', '--short', 'HEAD')} and pushed to {', '.join(targets)}")
+
+
+# ---------- commands ----------
+def cmd_add(a):
+    data = load(a.file)
+    if a.calories < 0:
+        die("calories can't be negative")
+    stamp = now()
+    date = a.date or stamp.strftime("%Y-%m-%d")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        die(f"date must be YYYY-MM-DD, got {date}")
+    entry = {
+        "date": date,
+        "meal": a.meal or (meal_for_hour(stamp.hour) if not a.date else "snack"),
+        "category": "drink" if a.drink else "food",
+        "food": a.food.strip(),
+        "calories": tidy(a.calories),
+    }
+    if a.amount:
+        entry["amount"] = a.amount
+    for key, flag, _ in NUTRIENTS:
+        v = getattr(a, flag.replace("-", "_"))
+        if v is not None:
+            if v < 0:
+                die(f"--{flag} can't be negative")
+            entry[key] = tidy(v)
+    if a.note:
+        entry["note"] = a.note
+    sources = [parse_source(s) for s in a.source or []]
+    files = [Path(a.file)]
+    if a.photo:
+        src = Path(a.photo).expanduser()
+        if not src.is_file():
+            die(f"photo not found: {src}")
+        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+        dest = EVIDENCE_DIR / f"{date}-{slug(a.food)}{src.suffix.lower() or '.jpg'}"
+        n = 2
+        while dest.exists():
+            dest = EVIDENCE_DIR / f"{date}-{slug(a.food)}-{n}{src.suffix.lower() or '.jpg'}"
+            n += 1
+        rel = dest.relative_to(REPO).as_posix()
+        photo_src = {"label": a.photo_label or "Nutrition label (photo)", "url": rel}
+        if a.photo_detail:
+            photo_src["detail"] = a.photo_detail
+        sources.append(photo_src)
+        if not a.dry_run:
+            shutil.copyfile(src, dest)
+            files.append(dest)
+    if sources:
+        entry["sources"] = sources
+    entry = ordered(entry)
+
+    if a.dry_run:
+        print(json.dumps(entry, indent=2, ensure_ascii=False))
+        return
+    data["entries"].append(entry)
+    save(a.file, data)
+    print("added:")
+    print(describe(len(data["entries"]), entry))
+    print(day_summary(data, date).splitlines()[-1])
+    if a.push:
+        publish(files, f"Log {entry['food']} ({fmt_num(entry['calories'])} kcal) on {date}", a.trailer or [])
+
+
+def cmd_list(a):
+    data = load(a.file)
+    print(day_summary(data, a.date or now().strftime("%Y-%m-%d")))
+
+
+def cmd_remove(a):
+    data = load(a.file)
+    if not 1 <= a.number <= len(data["entries"]):
+        die(f"no entry #{a.number}; `list` shows the numbers")
+    e = data["entries"].pop(a.number - 1)
+    save(a.file, data)
+    print("removed:")
+    print(describe(a.number, e))
+    if a.push:
+        publish([Path(a.file)], f"Remove {e['food']} ({fmt_num(e['calories'])} kcal) from {e['date']}", a.trailer or [])
+
+
+def main():
+    p = argparse.ArgumentParser(description="Maintain the CalorAI food log.", formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
+    p.add_argument("--file", default=str(DEFAULT_FILE), help="log file (default: data/food-log.json)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    pub = argparse.ArgumentParser(add_help=False)
+    pub.add_argument("--push", action="store_true", help="commit and push to this branch and the default branch")
+    pub.add_argument("--trailer", action="append", help="line appended to the commit message (repeatable)")
+
+    ad = sub.add_parser("add", parents=[pub], help="add an entry")
+    ad.add_argument("food")
+    ad.add_argument("calories", type=float)
+    ad.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    ad.add_argument("--meal", choices=MEALS, help="default: from the time of day, or snack with --date")
+    ad.add_argument("--drink", action="store_true", help="category drink (default: food)")
+    ad.add_argument("--amount", help='e.g. "1 bottle (400 ml)"')
+    for _, flag, lab in NUTRIENTS:
+        ad.add_argument(f"--{flag}", type=float, metavar="G", help=f"{lab} in grams")
+    ad.add_argument("--note")
+    ad.add_argument("--source", action="append", metavar="LABEL|URL|DETAIL",
+                    help="evidence link; repeatable. URL alone also works")
+    ad.add_argument("--photo", help="copy an image into data/evidence/ and cite it")
+    ad.add_argument("--photo-label", help='label for --photo (default "Nutrition label (photo)")')
+    ad.add_argument("--photo-detail", help="what the photo shows, e.g. per-serving figures")
+    ad.add_argument("--dry-run", action="store_true", help="print the entry, change nothing")
+    ad.set_defaults(func=cmd_add)
+
+    ls = sub.add_parser("list", help="show one day's entries and totals")
+    ls.add_argument("date", nargs="?")
+    ls.set_defaults(func=cmd_list)
+
+    rm = sub.add_parser("remove", parents=[pub], help="remove an entry by the number `list` shows")
+    rm.add_argument("number", type=int)
+    rm.set_defaults(func=cmd_remove)
+
+    a = p.parse_args()
+    a.func(a)
+
+
+if __name__ == "__main__":
+    main()

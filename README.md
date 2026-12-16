@@ -50,6 +50,27 @@ are skipped rather than breaking the page. The page needs to be served (GitHub P
 `python3 -m http.server`), because browsers won't let a page opened from disk read the
 JSON file.
 
+### Adding entries from the command line
+
+`scripts/log_food.py` writes entries without hand-editing the JSON (Python 3.9+, standard
+library only):
+
+```bash
+scripts/log_food.py add "FUZE Tea Peach" 116 --drink --amount "1 bottle (400 ml)" \
+    --carbs 28 --sugar 28 --salt 0.12 --photo ~/label.jpg --push
+scripts/log_food.py add "Apple" 95 --meal snack --fiber 4.4 \
+    --source "USDA|https://fdc.nal.usda.gov/|1 medium, 182 g"
+scripts/log_food.py list [YYYY-MM-DD]     # a day's entries, numbered, with totals
+scripts/log_food.py remove 3 --push       # remove entry #3 as numbered by list
+```
+
+The date defaults to today and the meal to the time of day, both in `CALORAI_TZ`
+(default `Europe/Berlin`). `--photo` copies an image into `data/evidence/` and cites it.
+`--push` commits the change and pushes it to the current branch and the repository's
+default branch, and refuses if either has commits the checkout lacks. `--dry-run` prints
+the entry without saving. `scripts/test_log_food.py` replays the entries logged so far
+through the script and checks they come out identical to `data/food-log.json`.
+
 This is separate from the tracker app below (`tracker.html`), whose log lives in browser storage.
 
 ## Features
