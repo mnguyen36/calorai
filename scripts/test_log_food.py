@@ -130,6 +130,16 @@ with tempfile.TemporaryDirectory() as tmp:
     check((e["calories"], e["protein"], e["carbs"], e["fat"], e["sugar"], e.get("amount")) == (293, 11, 34, 8.7, 11, "1 burger (127 g)"),
           "site reader: schema.org nutrition data gives 293 kcal, 11/34/8.7 g, 11 g sugar")
 
+    run(log, "activity", "--date", "2026-12-16", "--as-of", "14:00", "--burned", "2000", "--steps", "6000")
+    run(log, "activity", "--date", "2026-12-16", "--as-of", "17:48", "--burned", "2349", "--steps", "8169", "--mi", "3.23",
+        "--move-min", "112", "--heart-pts", "3")
+    acts = json.loads(log.read_text())["activity"]
+    check(len(acts) == 1 and acts[0]["burned"] == 2349 and acts[0]["asOf"] == "17:48" and acts[0]["distanceKm"] == 5.2,
+          "activity: a newer reading from the same tracker replaces the older one")
+    out = run(log, "list", "2026-12-16").stdout
+    check("2349 kcal burned" in out and "net" in out, "list shows calories burned and eaten − burned")
+    run(log, "activity", "--date", "2026-12-16", ok=False)
+
     run(log, "add", "nothing like this", "--offline", ok=False)
     check(True, "no match without calories is an error, not a guess")
 

@@ -139,6 +139,9 @@ def day_summary(data, date):
     goal = data.get("goal", 2000)
     lines = [describe(i, e) for i, e in items] or ["(nothing logged)"]
     by_cat = {c: sum(e["calories"] for _, e in items if e.get("category", "food") == c) for c in ("food", "drink")}
+    for r in data.get("activity", []):
+        if r.get("date") == date:
+            lines.append(activity_line(r) + (f" · net {total - r['burned']:+g} kcal (eaten − burned)" if r.get("burned") is not None else ""))
     lines.append(f"{date}: {fmt_num(total)} kcal of {goal} "
                  f"({'%g over' % (total - goal) if total > goal else '%g left' % (goal - total)}) · "
                  f"food {fmt_num(by_cat['food'])} · drinks {fmt_num(by_cat['drink'])}")
@@ -185,6 +188,19 @@ def publish(paths, message, trailers):
         else:
             die(f"push to {t} failed:\n{r.stderr.strip()}")
     print(f"committed {git('rev-parse', '--short', 'HEAD')} and pushed to {', '.join(targets)}")
+
+
+def evidence_path(photo, date, name):
+    """Where a photo will be stored under data/evidence/: (source, destination, repo-relative path)."""
+    src = Path(photo).expanduser()
+    if not src.is_file():
+        die(f"photo not found: {src}")
+    EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
+    ext = src.suffix.lower() or ".jpg"
+    dest, n = EVIDENCE_DIR / f"{date}-{slug(name)}{ext}", 2
+    while dest.exists():
+        dest, n = EVIDENCE_DIR / f"{date}-{slug(name)}-{n}{ext}", n + 1
+    return src, dest, dest.relative_to(REPO).as_posix()
 
 
 def should_push(a):
@@ -308,16 +324,7 @@ def cmd_add(a):
         sources.append(source_for(looked, amount))
     files = [Path(a.file)]
     if a.photo:
-        src = Path(a.photo).expanduser()
-        if not src.is_file():
-            die(f"photo not found: {src}")
-        EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
-        dest = EVIDENCE_DIR / f"{date}-{slug(a.food)}{src.suffix.lower() or '.jpg'}"
-        n = 2
-        while dest.exists():
-            dest = EVIDENCE_DIR / f"{date}-{slug(a.food)}-{n}{src.suffix.lower() or '.jpg'}"
-            n += 1
-        rel = dest.relative_to(REPO).as_posix()
+        src, dest, rel = evidence_path(a.photo, date, a.food)
         photo_src = {"label": a.photo_label or "Nutrition label (photo)", "url": rel}
         if a.photo_detail:
             photo_src["detail"] = a.photo_detail
@@ -339,6 +346,58 @@ def cmd_add(a):
     print(day_summary(data, date).splitlines()[-1])
     if should_push(a):
         publish(files, f"Log {entry['food']} ({fmt_num(entry['calories'])} kcal) on {date}", a.trailer or [])
+
+
+ACTIVITY_FIELDS = (("burned", "burned", "kcal burned"), ("steps", "steps", "steps"), ("distanceKm", "km", "km"),
+                   ("moveMin", "move-min", "move min"), ("heartPts", "heart-pts", "heart pts"))
+
+
+def activity_line(r):
+    bits = [f"{fmt_num(r[k])} {lab}" for k, _, lab in ACTIVITY_FIELDS if r.get(k) is not None]
+    when = f", as of {r['asOf']}" if r.get("asOf") else ""
+    return f"activity ({r.get('source', '?')}{when}): " + ", ".join(bits)
+
+
+def cmd_activity(a):
+    """Record a day's activity totals. A newer reading from the same source replaces the old one."""
+    data = load(a.file)
+    stamp = now()
+    date = a.date or stamp.strftime("%Y-%m-%d")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        die(f"date must be YYYY-MM-DD, got {date}")
+    rec = {"date": date, "source": a.source_name, "asOf": a.as_of or (None if a.date else stamp.strftime("%H:%M"))}
+    if a.mi is not None and a.km is None:
+        a.km = round(a.mi * 1.609344, 2)
+    for key, flag, _ in ACTIVITY_FIELDS:
+        v = getattr(a, flag.replace("-", "_"))
+        if v is not None:
+            if v < 0:
+                die(f"--{flag} can't be negative")
+            rec[key] = tidy(v)
+    if a.mi is not None:
+        rec["distanceMi"] = tidy(a.mi)
+    if "burned" not in rec and "steps" not in rec:
+        die("give at least --burned or --steps")
+    if a.note:
+        rec["note"] = a.note
+    files = [Path(a.file)]
+    if a.photo:
+        src, dest, rel = evidence_path(a.photo, date, f"{a.source_name} activity")
+        rec["sources"] = [{"label": f"{a.source_name} screenshot", "url": rel,
+                           **({"detail": a.photo_detail} if a.photo_detail else {})}]
+        shutil.copyfile(src, dest)
+        files.append(dest)
+    rec = {k: v for k, v in rec.items() if v is not None}
+    acts = data.setdefault("activity", [])
+    old = [r for r in acts if r.get("date") == date and r.get("source") == a.source_name]
+    data["activity"] = [r for r in acts if r not in old] + [rec]
+    data["activity"].sort(key=lambda r: r["date"])
+    save(a.file, data)
+    print(("updated " if old else "added ") + activity_line(rec))
+    print(day_summary(data, date).splitlines()[-1])
+    if should_push(a):
+        publish(files, f"Log {a.source_name} activity on {date}: "
+                       + ", ".join(f"{fmt_num(rec[k])} {lab}" for k, _, lab in ACTIVITY_FIELDS[:2] if k in rec), a.trailer or [])
 
 
 def cmd_list(a):
@@ -403,6 +462,21 @@ def main():
     lu = sub.add_parser("lookup", parents=[lk], help="show matches for a food without logging it")
     lu.add_argument("query")
     lu.set_defaults(func=cmd_lookup)
+
+    ac = sub.add_parser("activity", parents=[pub], help="record a day's activity (calories burned, steps)")
+    ac.add_argument("--source", dest="source_name", default="Google Fit", help='tracker name (default "Google Fit")')
+    ac.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    ac.add_argument("--as-of", help="time of the reading, HH:MM (default: now, for today)")
+    ac.add_argument("--burned", type=float, help="total calories burned so far, including resting")
+    ac.add_argument("--steps", type=float)
+    ac.add_argument("--km", type=float, help="distance in km")
+    ac.add_argument("--mi", type=float, help="distance in miles (stored as both)")
+    ac.add_argument("--move-min", type=float, help="Google Fit Move Minutes")
+    ac.add_argument("--heart-pts", type=float, help="Google Fit Heart Points")
+    ac.add_argument("--note")
+    ac.add_argument("--photo", help="screenshot to keep under data/evidence/ as the source")
+    ac.add_argument("--photo-detail", help="what the screenshot shows")
+    ac.set_defaults(func=cmd_activity)
 
     ls = sub.add_parser("list", help="show one day's entries and totals")
     ls.add_argument("date", nargs="?")

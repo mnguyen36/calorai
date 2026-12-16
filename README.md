@@ -50,6 +50,16 @@ are skipped rather than breaking the page. The page needs to be served (GitHub P
 `python3 -m http.server`), because browsers won't let a page opened from disk read the
 JSON file.
 
+### Activity
+
+The log can also hold a day's activity from a fitness tracker (an `activity` list next
+to `entries`): calories burned, steps, distance, Move Minutes and Heart Points. The day
+view then shows calories burned and *eaten − burned*, and the week and month views
+show averages. A tracker's "calories burned" includes resting energy, so today's figure
+keeps rising until midnight. Record a reading with
+`scripts/log_food.py activity --burned 2349 --steps 8169 --mi 3.23 --move-min 112 --heart-pts 3 --photo screenshot.png`;
+a later reading from the same tracker on the same day replaces it.
+
 ### Adding entries from the command line
 
 `scripts/log_food.py` writes entries without hand-editing the JSON (Python 3.9+, standard

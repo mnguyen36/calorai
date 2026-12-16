@@ -260,6 +260,13 @@
 
   // ---------- data ----------
   function num(v) { var n = Number(v); return isFinite(n) && n >= 0 ? n : null; }
+  function parseSources(list) {
+    return (Array.isArray(list) ? list : []).map(function (s) {
+      var url = s && safeUrl(s.url);
+      return url ? { url: url, label: typeof s.label === 'string' && s.label.trim() ? s.label.trim() : new URL(url).hostname,
+                     detail: typeof s.detail === 'string' ? s.detail.trim() : '' } : null;
+    }).filter(Boolean);
+  }
   function clean(raw) {
     var goal = num(raw && raw.goal) || 2000;
     var entries = (raw && Array.isArray(raw.entries) ? raw.entries : []).filter(function (e) {
@@ -283,13 +290,24 @@
     });
     var byDay = {};
     entries.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
-    return { goal: goal, entries: entries, byDay: byDay };
+    // Activity from a fitness tracker: one reading per day (calories burned, steps...).
+    var activity = {};
+    (raw && Array.isArray(raw.activity) ? raw.activity : []).forEach(function (a) {
+      if (!a || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return;
+      var r = { date: a.date, source: typeof a.source === 'string' && a.source.trim() ? a.source.trim() : 'Tracker',
+                asOf: typeof a.asOf === 'string' ? a.asOf.trim() : '', note: typeof a.note === 'string' ? a.note.trim() : '',
+                burned: num(a.burned), steps: num(a.steps), distanceKm: num(a.distanceKm), distanceMi: num(a.distanceMi),
+                moveMin: num(a.moveMin), heartPts: num(a.heartPts), sources: parseSources(a.sources) };
+      if (r.burned == null && r.steps == null) return;
+      if (!activity[a.date] || (r.burned != null && activity[a.date].burned == null)) activity[a.date] = r;
+    });
+    return { goal: goal, entries: entries, byDay: byDay, activity: activity };
   }
   function scope(cat) {
     if (!cat) return ALL;
     var entries = ALL.entries.filter(function (e) { return e.category === cat; }), byDay = {};
     entries.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
-    return { goal: ALL.goal, entries: entries, byDay: byDay };
+    return { goal: ALL.goal, entries: entries, byDay: byDay, activity: ALL.activity };
   }
   function dayTotal(d) { var l = DATA.byDay[d]; return l ? sum(l) : null; }
   function entriesIn(from, to) { return DATA.entries.filter(function (e) { return e.date >= from && e.date <= to; }); }
@@ -410,6 +428,8 @@
       ].concat(macroTiles(list)))
     ]));
 
+    var ac = activityCard(d, total); if (ac) out.push(ac);
+
     if (!list.length) {
       out.push(el('p', { class: 'card empty', text: d > todayISO() ? 'This day hasn’t happened yet.' : 'Nothing logged for this day.' }));
       return out;
@@ -436,6 +456,61 @@
       ].concat(meals[m].map(entryRow))));
     });
     out.push(log);
+    return out;
+  }
+
+  function tile(label, value, note) {
+    return el('div', { class: 'tile' }, [el('div', { class: 'l', text: label }), el('div', { class: 'v', text: value }), note ? el('div', { class: 'n', text: note }) : null]);
+  }
+  function distanceText(a) {
+    function d2(n) { return (Math.round(n * 100) / 100).toLocaleString(); }
+    if (a.distanceMi != null) return d2(a.distanceMi) + ' mi' + (a.distanceKm != null ? ' · ' + d2(a.distanceKm) + ' km' : '');
+    return a.distanceKm != null ? d2(a.distanceKm) + ' km' : null;
+  }
+
+  function activityCard(d, eaten) {
+    var a = DATA.activity[d];
+    if (!a) return null;
+    var tiles = [];
+    if (a.burned != null) {
+      tiles.push(tile('Burned', fmt(a.burned) + ' kcal', 'incl. resting energy'));
+      if (!CAT && DATA.byDay[d]) {
+        var net = eaten - a.burned;
+        tiles.push(tile('Eaten − burned', (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)) + ' kcal', net < 0 ? 'deficit so far' : 'surplus so far'));
+      }
+    }
+    if (a.steps != null) tiles.push(tile('Steps', fmt(a.steps)));
+    var dist = distanceText(a); if (dist) tiles.push(tile('Distance', dist));
+    if (a.moveMin != null) tiles.push(tile('Move minutes', fmt(a.moveMin)));
+    if (a.heartPts != null) tiles.push(tile('Heart points', fmt(a.heartPts)));
+    var sub = a.source + (a.asOf ? ', as of ' + a.asOf : '') +
+      (d === todayISO() ? '. Burned calories include resting energy and keep rising until the day ends.' : '.');
+    return el('section', { class: 'card' }, [
+      el('h2', { text: 'Activity' }), el('p', { class: 'sub', text: sub }),
+      el('div', { class: 'tiles', style: 'margin-top:0' }, tiles),
+      a.sources.length ? el('div', { class: 'detail', style: 'padding:12px 0 0' }, [
+        el('div', { class: 'ev-h', text: 'Evidence' }),
+        el('ul', null, a.sources.map(function (s) {
+          return el('li', null, [el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.label }), s.detail ? el('span', { class: 'dim', text: ' — ' + s.detail }) : null]);
+        }))]) : null,
+      a.note ? el('p', { class: 'dim', style: 'margin:8px 0 0;font-size:13px', text: a.note }) : null
+    ]);
+  }
+
+  function activityTiles(days) {
+    var acts = days.map(function (d) { return DATA.activity[d]; }).filter(Boolean);
+    var burn = acts.filter(function (a) { return a.burned != null; });
+    var steps = acts.filter(function (a) { return a.steps != null; });
+    var out = [];
+    if (burn.length) {
+      out.push(tile('Avg burned', fmt(sum(burn, 'burned') / burn.length) + ' kcal', burn.length + (burn.length === 1 ? ' day' : ' days') + ' with activity'));
+      var both = burn.filter(function (a) { return DATA.byDay[a.date]; });
+      if (!CAT && both.length) {
+        var net = both.reduce(function (t, a) { return t + dayTotal(a.date) - a.burned; }, 0) / both.length;
+        out.push(tile('Avg eaten − burned', (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)) + ' kcal', 'per day with both'));
+      }
+    }
+    if (steps.length) out.push(tile('Avg steps', fmt(sum(steps, 'steps') / steps.length)));
     return out;
   }
 
@@ -483,7 +558,7 @@
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days logged' }), el('div', { class: 'v', text: logged.length + ' / ' + elapsed }), el('div', { class: 'n', text: 'of days so far' })]),
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days over goal' }), el('div', { class: 'v', text: over })]),
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Entries' }), el('div', { class: 'v', text: list.length })])
-      ].concat(macroTiles(list)))
+      ].concat(activityTiles(days), macroTiles(list)))
     ]);
   }
 
