@@ -11,6 +11,13 @@ Examples
   scripts/log_food.py add "FUZE Tea Peach" 116 --drink --amount "1 bottle (400 ml)" \
       --carbs 28 --sugar 28 --photo ~/label.jpg --push
 
+  # no calories given: look it up (built-in USDA list, then Open Food Facts)
+  scripts/log_food.py add "banana" --push
+  scripts/log_food.py add "FUZE Tea Peach" --drink --pick 2      # take the 2nd match shown
+  scripts/log_food.py add "Coke" --barcode 5449000000996           # exact product
+  scripts/log_food.py add "Chickenburger" --url https://example.com/nutrition --column 2
+  scripts/log_food.py lookup "skyr"                                # just show matches
+
   scripts/log_food.py list                # today's entries with their numbers
   scripts/log_food.py list 2026-12-16
   scripts/log_food.py remove 3 --push     # remove entry #3 as numbered by `list`
@@ -30,6 +37,9 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nutrition_lookup as L  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_FILE = REPO / "data" / "food-log.json"
@@ -176,10 +186,90 @@ def publish(paths, message, trailers):
 
 
 # ---------- commands ----------
+def show_candidates(cands, picked):
+    for i, c in enumerate(cands, 1):
+        mark = "→" if i == picked else " "
+        where = {"builtin": "built-in USDA list", "off": "Open Food Facts", "page": "page"}[c.origin]
+        print(f" {mark}{i}. {c.title()} [{where}]  {c.per100_text()}")
+        if c.portions:
+            print(f"      portions: {', '.join(p for p, _ in c.portions)}")
+
+
+def lookup_candidates(a):
+    """Return (candidates, picked index) for --url, --barcode or a name search."""
+    try:
+        if a.url:
+            c = L.page_candidate(a.url, a.column, a.per100)
+            print(f"read {a.url}: {len(c.columns)} column(s) of values")
+            for i, col in enumerate(c.columns, 1):
+                print(f"   column {i}: " + ", ".join(f"{k} {L.fmt(v)}" for k, v in col.items()))
+            return [c], 1
+        if a.barcode:
+            return [L.off_barcode(a.barcode)], 1
+        cands, err = L.find(a.query if hasattr(a, "query") else a.food, offline=a.offline,
+                           drink=True if getattr(a, "drink", False) else False if getattr(a, "food_cat", False) else None)
+    except L.LookupError_ as e:
+        die(str(e))
+    if err:
+        print(f"note: Open Food Facts search failed ({err}); showing built-in matches only")
+    partial = {c.searched for c in cands if getattr(c, "searched", None) and c.searched != (getattr(a, "query", None) or a.food)}
+    if partial:
+        print(f"note: Open Food Facts had nothing for the full name; searched for '{', '.join(partial)}' instead")
+    if not cands:
+        die("no match found. Give the calories yourself, or use --barcode or --url")
+    if not 1 <= a.pick <= len(cands):
+        die(f"--pick must be 1..{len(cands)}")
+    return cands, a.pick
+
+
+def portion_for(c, a):
+    unit = "ml" if c.unit == "ml" else "g"
+    if a.grams is not None:
+        if a.grams <= 0:
+            die("--grams must be positive")
+        return a.grams, a.amount or f"{fmt_num(a.grams)} {unit}"
+    if a.portion:
+        for label, g in c.portions:
+            if a.portion.lower() in label.lower():
+                break
+        else:
+            die(f"no portion matching '{a.portion}'; choose from: {', '.join(p for p, _ in c.portions)} (or use --grams)")
+    else:
+        label, g = c.portion
+    if c.as_served:
+        return g, a.amount or (label if label != "as listed" else "")
+    text = label if re.search(r"\d\s*(g|ml)\b|\(", label) else f"{label} ({fmt_num(g)} {unit})"
+    return g, a.amount or text
+
+
+def source_for(c, amount):
+    label = {"builtin": f"USDA FoodData Central (CalorAI built-in list): {c.name}",
+             "off": f"Open Food Facts: {c.title()}",
+             "page": c.name}[c.origin]
+    src = {"label": label, "url": c.url} if c.url else {"label": label}
+    src["detail"] = c.per100_text() + (f"; logged {amount}" if amount and not c.as_served else "")
+    return src
+
+
+def cmd_lookup(a):
+    a.pick = 1
+    cands, picked = lookup_candidates(a)
+    show_candidates(cands, picked)
+
+
 def cmd_add(a):
     data = load(a.file)
-    if a.calories < 0:
+    if a.calories is not None and a.calories < 0:
         die("calories can't be negative")
+    looked = None
+    if a.calories is None or a.barcode or a.url:
+        cands, picked = lookup_candidates(a)
+        looked = cands[picked - 1]
+        show_candidates(cands, picked)
+        if looked.origin != "page" and looked.score < 1.0 and not a.barcode:
+            print("warning: weak name match — check it, or re-run with --pick N, --barcode or --url")
+        grams, amount_text = portion_for(looked, a)
+        vals = L.scale(looked, grams)
     stamp = now()
     date = a.date or stamp.strftime("%Y-%m-%d")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
@@ -187,14 +277,17 @@ def cmd_add(a):
     entry = {
         "date": date,
         "meal": a.meal or (meal_for_hour(stamp.hour) if not a.date else "snack"),
-        "category": "drink" if a.drink else "food",
+        "category": "drink" if a.drink else "food" if a.food_cat or not looked else ("drink" if looked.drink else "food"),
         "food": a.food.strip(),
-        "calories": tidy(a.calories),
+        "calories": tidy(a.calories if a.calories is not None else vals["calories"]),
     }
-    if a.amount:
-        entry["amount"] = a.amount
+    amount = a.amount or (amount_text if looked else None)
+    if amount:
+        entry["amount"] = amount
     for key, flag, _ in NUTRIENTS:
         v = getattr(a, flag.replace("-", "_"))
+        if v is None and looked:
+            v = vals.get(key)
         if v is not None:
             if v < 0:
                 die(f"--{flag} can't be negative")
@@ -202,6 +295,8 @@ def cmd_add(a):
     if a.note:
         entry["note"] = a.note
     sources = [parse_source(s) for s in a.source or []]
+    if looked:
+        sources.append(source_for(looked, amount))
     files = [Path(a.file)]
     if a.photo:
         src = Path(a.photo).expanduser()
@@ -265,10 +360,11 @@ def main():
 
     ad = sub.add_parser("add", parents=[pub], help="add an entry")
     ad.add_argument("food")
-    ad.add_argument("calories", type=float)
+    ad.add_argument("calories", type=float, nargs="?", help="omit to look the food up")
     ad.add_argument("--date", help="YYYY-MM-DD (default: today)")
     ad.add_argument("--meal", choices=MEALS, help="default: from the time of day, or snack with --date")
-    ad.add_argument("--drink", action="store_true", help="category drink (default: food)")
+    ad.add_argument("--drink", action="store_true", help="category drink")
+    ad.add_argument("--food", dest="food_cat", action="store_true", help="category food (default, unless a lookup finds a drink)")
     ad.add_argument("--amount", help='e.g. "1 bottle (400 ml)"')
     for _, flag, lab in NUTRIENTS:
         ad.add_argument(f"--{flag}", type=float, metavar="G", help=f"{lab} in grams")
@@ -279,7 +375,23 @@ def main():
     ad.add_argument("--photo-label", help='label for --photo (default "Nutrition label (photo)")')
     ad.add_argument("--photo-detail", help="what the photo shows, e.g. per-serving figures")
     ad.add_argument("--dry-run", action="store_true", help="print the entry, change nothing")
+    lk = argparse.ArgumentParser(add_help=False)
+    lk.add_argument("--barcode", help="look up this exact product on Open Food Facts")
+    lk.add_argument("--url", help="read nutrition values from this page (or a local HTML file)")
+    lk.add_argument("--column", type=int, default=1, help="which number column of the page's table to use (default 1)")
+    lk.add_argument("--per100", action="store_true", help="the page's values are per 100 g/ml (scale by the portion)")
+    lk.add_argument("--offline", action="store_true", help="search only the built-in list")
+    for g in (ad,):
+        for act in lk._actions:
+            g._add_action(act)
+    ad.add_argument("--pick", type=int, default=1, help="use match N from the list a lookup prints")
+    ad.add_argument("--grams", type=float, help="amount eaten in g (or ml), to scale looked-up values")
+    ad.add_argument("--portion", help='a portion the lookup lists, e.g. "1 medium"')
     ad.set_defaults(func=cmd_add)
+
+    lu = sub.add_parser("lookup", parents=[lk], help="show matches for a food without logging it")
+    lu.add_argument("query")
+    lu.set_defaults(func=cmd_lookup)
 
     ls = sub.add_parser("list", help="show one day's entries and totals")
     ls.add_argument("date", nargs="?")

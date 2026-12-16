@@ -64,12 +64,41 @@ scripts/log_food.py list [YYYY-MM-DD]     # a day's entries, numbered, with tota
 scripts/log_food.py remove 3 --push       # remove entry #3 as numbered by list
 ```
 
+**Leave out the calories and the script looks the food up**, with no AI model and no
+API key: first the 186 common foods in `js/foods.js` (rounded USDA values, calories only),
+then [Open Food Facts](https://world.openfoodfacts.org) for packaged and branded products
+with full nutrients. It prints the matches it found, marks the one it used, scales it to
+a portion, and cites it as the entry's source:
+
+```bash
+scripts/log_food.py add "banana"                        # built-in: 1 medium (118 g), 105 kcal
+scripts/log_food.py add "FUZE Tea Peach" --drink        # Open Food Facts, whole bottle
+scripts/log_food.py add "skyr" --grams 150              # scale to what you ate
+scripts/log_food.py add "skyr" --pick 3                 # use the 3rd match listed
+scripts/log_food.py add "Cola" --barcode 5449000000996  # exact product
+scripts/log_food.py lookup "skyr"                       # just show the matches
+```
+
+`--url` is a simple site reader: it fetches one page (or reads a local HTML file) and
+pulls the values out of schema.org nutrition data or a nutrition table in the text,
+German or English labels. It prints every number column it finds; `--column 2` picks
+the per-portion column of a "per 100 g | per portion" table, and `--per100` scales a
+per-100 column by `--grams`. Sites that refuse automated requests (McDonald's does)
+can't be read this way.
+
+Database entries are only as good as whoever typed them in: Open Food Facts' FUZE Tea
+Peach is 19 kcal/100 ml where the German bottle's label says 29, so a label photo or a
+page you trust beats a name search. Entries whose numbers can't add up are skipped, a
+weak name match prints a warning, and calories or nutrients given on the command line
+always win over looked-up ones.
+
 The date defaults to today and the meal to the time of day, both in `CALORAI_TZ`
 (default `Europe/Berlin`). `--photo` copies an image into `data/evidence/` and cites it.
 `--push` commits the change and pushes it to the current branch and the repository's
 default branch, and refuses if either has commits the checkout lacks. `--dry-run` prints
 the entry without saving. `scripts/test_log_food.py` replays the entries logged so far
-through the script and checks they come out identical to `data/food-log.json`.
+through the script and checks they come out identical to `data/food-log.json`, then
+tests the lookups (Open Food Facts only when it's reachable).
 
 This is separate from the tracker app below (`tracker.html`), whose log lives in browser storage.
 

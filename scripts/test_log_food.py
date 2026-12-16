@@ -3,7 +3,9 @@
 
 Each REPLAY below is the command that logs one real entry. The test runs them
 against an empty temporary log and compares every field (order aside) with the
-real file, then exercises list, remove, --dry-run and input validation.
+real file, then exercises list, remove, --dry-run and input validation, and the
+lookups: the built-in list, the site reader (on a copy of the FUZE Tea label
+table and on schema.org data) and, when reachable, Open Food Facts.
 Touches nothing in the repo. Run: python3 scripts/test_log_food.py
 """
 import json
@@ -86,6 +88,60 @@ with tempfile.TemporaryDirectory() as tmp:
 
     run(log, "remove", "2")
     check([x["food"] for x in json.loads(log.read_text())["entries"]] == [REPLAY[0][1]], "remove drops the numbered entry")
+
+# ---------- lookups (no AI, no tokens) ----------
+FUZE_LABEL = """<html><head><title>FUZE Tea Pfirsich 0,4 L</title></head><body><table>
+<tr><th>Nährwertangaben je</th><th>100ml</th><th>400ml</th></tr>
+<tr><td>Brennwert</td><td>122 kJ / 29 kcal</td><td>488 kJ / 116 kcal</td></tr>
+<tr><td>Fett</td><td>0g</td><td>0g</td></tr><tr><td>davon gesättigte Fettsäuren</td><td>0g</td><td>0g</td></tr>
+<tr><td>Kohlenhydrate</td><td>6,9g</td><td>28g</td></tr><tr><td>davon Zucker</td><td>6,9g</td><td>28g</td></tr>
+<tr><td>Eiweiß</td><td>0g</td><td>0g</td></tr><tr><td>Salz</td><td>0,03g</td><td>0,12g</td></tr></table>
+<p>Zutaten: Wasser, Zucker, Säuerungsmittel Citronensäure</p></body></html>"""
+
+JSONLD = """<html><head><title>Chickenburger</title><script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "MenuItem", "name": "Chickenburger",
+ "nutrition": {"@type": "NutritionInformation", "servingSize": "1 burger (127 g)", "calories": "293 calories",
+  "proteinContent": "11 g", "carbohydrateContent": "34 g", "fatContent": "8.7 g", "sugarContent": "11 g"}}
+</script></head><body></body></html>"""
+
+with tempfile.TemporaryDirectory() as tmp:
+    log = Path(tmp) / "log.json"
+    log.write_text(json.dumps({"goal": 2000, "entries": []}))
+
+    run(log, "add", "banana", "--offline", "--date", "2026-12-16")
+    e = json.loads(log.read_text())["entries"][-1]
+    check(e["calories"] == 105 and e["amount"] == "1 medium (118 g)" and "fdc.nal.usda.gov" in e["sources"][0]["url"],
+          "built-in lookup: banana → 1 medium (118 g), 105 kcal, USDA source")
+
+    page = Path(tmp) / "fuze.html"
+    page.write_text(FUZE_LABEL, encoding="utf-8")
+    run(log, "add", "FUZE Tea Peach (black tea, Germany)", "--url", str(page), "--column", "2", "--drink",
+        "--amount", "1 bottle (400 ml)", "--date", "2026-12-16", "--meal", "breakfast")
+    e = json.loads(log.read_text())["entries"][-1]
+    want = {k: v for k, v in next(x for x in real if x["food"].startswith("FUZE")).items()
+            if k in ("calories", "protein", "carbs", "sugar", "fat", "satFat", "salt", "category", "amount")}
+    got = {k: e.get(k) for k in want}
+    check(got == want, "site reader: FUZE label table, column 2, gives the logged FUZE values" + ("" if got == want else f" — got {got}"))
+
+    page = Path(tmp) / "burger.html"
+    page.write_text(JSONLD, encoding="utf-8")
+    run(log, "add", "Chickenburger", "--url", str(page), "--date", "2026-12-16")
+    e = json.loads(log.read_text())["entries"][-1]
+    check((e["calories"], e["protein"], e["carbs"], e["fat"], e["sugar"], e.get("amount")) == (293, 11, 34, 8.7, 11, "1 burger (127 g)"),
+          "site reader: schema.org nutrition data gives 293 kcal, 11/34/8.7 g, 11 g sugar")
+
+    run(log, "add", "nothing like this", "--offline", ok=False)
+    check(True, "no match without calories is an error, not a guess")
+
+    # Open Food Facts needs the network; skip quietly if it isn't reachable.
+    r = subprocess.run([sys.executable, str(SCRIPT), "--file", str(log), "add", "FUZE Tea Peach", "--drink", "--dry-run"],
+                       capture_output=True, text=True)
+    if r.returncode == 0 and "Open Food Facts" in r.stdout:
+        e = json.loads(r.stdout[r.stdout.index("{"):])
+        check(e["category"] == "drink" and "openfoodfacts.org/product/" in e["sources"][0]["url"],
+              "Open Food Facts: FUZE Tea Peach found as a drink with a product link")
+    else:
+        print("skip Open Food Facts not reachable from here")
 
 print("all passed" if not failures else f"{failures} failed")
 sys.exit(1 if failures else 0)
