@@ -143,6 +143,28 @@
       "satFat": 0,
       "salt": 0.05,
       "note": "Estimate, likely 180–330 kcal. Fresh-pressed cane juice is about 18–20% sugar (~70–75 kcal per 100 ml); assumed ~350 ml of juice in a medium cup once the ice is taken out. Typical values, not looked up."
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Orange soft drink (likely Fanta Orange)",
+      "amount": "1 bottle (500 ml)",
+      "calories": 160,
+      "protein": 0,
+      "carbs": 38.5,
+      "sugar": 38,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.1,
+      "note": "From the bottle's nutrition label, whole 0.5 L bottle (the label counts it as 2 × 250 ml). Fat, saturated fat and protein are listed only as negligible. Brand assumed from the label layout.",
+      "sources": [
+        {
+          "label": "Bottle nutrition label (photo)",
+          "url": "data/evidence/2026-12-16-orange-soft-drink-likely-fanta-orange.jpg",
+          "detail": "Per 100 ml: 136 kJ / 32 kcal, 7.7 g carbs, 7.6 g sugar, 0.02 g salt; per 250 ml: 80 kcal, 19 g sugar"
+        }
+      ]
     }
   ]
 }
