@@ -8,6 +8,24 @@
       "amount": "1 burger (127 g)",
       "calories": 293,
       "note": "McDonald's DE figure via third-party listings; 11 g protein, 34 g carbs, 8.7 g fat"
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "breakfast",
+      "food": "FUZE Tea Peach (black tea, Germany)",
+      "amount": "1 bottle (400 ml)",
+      "calories": 116,
+      "protein": 0,
+      "carbs": 28,
+      "fat": 0,
+      "note": "Read from the bottle's nutrition label; assumes the whole bottle was drunk.",
+      "sources": [
+        {
+          "label": "Bottle nutrition label (photo)",
+          "url": "data/evidence/2026-12-16-fuze-tea-label.jpg",
+          "detail": "Per 400 ml: 116 kcal, 28 g carbs, 28 g sugar, 0.12 g salt"
+        }
+      ]
     }
   ]
 }
