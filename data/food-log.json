@@ -337,7 +337,7 @@
     },
     {
       "date": "2026-12-17",
-      "meal": "snack",
+      "meal": "dinner",
       "category": "food",
       "food": "Ribeye steak",
       "amount": "250 g, cooked weight",
@@ -353,7 +353,7 @@
     },
     {
       "date": "2026-12-17",
-      "meal": "snack",
+      "meal": "dinner",
       "category": "food",
       "food": "Broccoli, arugula and parmesan",
       "amount": "3 broccoli florets (~30 g), arugula (~20 g), parmesan (~10 g)",
@@ -369,7 +369,7 @@
     },
     {
       "date": "2026-12-17",
-      "meal": "snack",
+      "meal": "dinner",
       "category": "food",
       "food": "Baguette slices dipped in olive oil, salt and pepper",
       "amount": "3 slices (~60 g) with ~1 tbsp olive oil",
@@ -385,7 +385,7 @@
     },
     {
       "date": "2026-12-17",
-      "meal": "snack",
+      "meal": "dinner",
       "category": "drink",
       "food": "Coke Zero",
       "amount": "1 can (330 ml)",
