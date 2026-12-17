@@ -210,6 +210,29 @@
           "detail": "Per 100 g: 209 kcal; logged 100 g"
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "dinner",
+      "category": "food",
+      "food": "White rice, cooked",
+      "amount": "50 g",
+      "calories": 65,
+      "protein": 1.4,
+      "carbs": 14.1,
+      "sugar": 0,
+      "fiber": 0.2,
+      "fat": 0.2,
+      "satFat": 0,
+      "salt": 0,
+      "note": "Assumes 50 g cooked weight. If it was 50 g of dry rice, that is ~180 kcal.",
+      "sources": [
+        {
+          "label": "USDA FoodData Central (CalorAI built-in list): White rice, cooked",
+          "url": "https://fdc.nal.usda.gov/food-search?query=White%20rice%2C%20cooked",
+          "detail": "Per 100 g: 130 kcal; logged 50 g"
+        }
+      ]
     }
   ],
   "activity": [
