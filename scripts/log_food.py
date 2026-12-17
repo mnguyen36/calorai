@@ -177,6 +177,8 @@ def publish(paths, message, trailers):
                 die(f"origin/{t} has commits this checkout lacks; pull/merge first. Nothing was pushed "
                     f"(the change is saved locally but not committed).")
     git("add", *[str(p) for p in paths])
+    if EVIDENCE_DIR.is_dir() and Path(paths[0]).resolve() == DEFAULT_FILE.resolve():
+        git("add", str(EVIDENCE_DIR))   # photos saved by an earlier --no-push run
     msg = message + ("\n\n" + "\n".join(trailers) if trailers else "")
     git("commit", "-q", "-m", msg)
     for t in targets:
