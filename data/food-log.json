@@ -233,6 +233,22 @@
           "detail": "Per 100 g: 130 kcal; logged 50 g"
         }
       ]
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Scrambled eggs, salted",
+      "amount": "150 g (about 3 eggs)",
+      "calories": 224,
+      "protein": 15,
+      "carbs": 2.4,
+      "sugar": 2.1,
+      "fiber": 0,
+      "fat": 16.5,
+      "satFat": 5,
+      "salt": 1,
+      "note": "Estimate from typical USDA values for scrambled egg (~149 kcal/100 g, cooked with a little milk and fat). Salt includes ~0.5 g added. Cooked in butter or with cheese would add ~35–100 kcal."
     }
   ],
   "activity": [
