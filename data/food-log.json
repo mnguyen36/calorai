@@ -187,6 +187,29 @@
           "detail": "Per 100 ml: 94 kJ / 22 kcal, fat <0.5 g, sat. fat <0.1 g, 5.3 g carbs, 5.0 g sugar, protein <0.5 g, salt <0.01 g"
         }
       ]
+    },
+    {
+      "date": "2026-12-16",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Chicken thigh, cooked",
+      "amount": "100 g",
+      "calories": 209,
+      "protein": 25.9,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "fat": 10.9,
+      "satFat": 3,
+      "salt": 0.2,
+      "note": "Calories from the built-in USDA figure for cooked chicken thigh (meat only). Macros are typical USDA values for roasted thigh meat; with skin it would be ~250 kcal, plus any oil or sauce.",
+      "sources": [
+        {
+          "label": "USDA FoodData Central (CalorAI built-in list): Chicken thigh, cooked",
+          "url": "https://fdc.nal.usda.gov/food-search?query=Chicken%20thigh%2C%20cooked",
+          "detail": "Per 100 g: 209 kcal; logged 100 g"
+        }
+      ]
     }
   ],
   "activity": [
