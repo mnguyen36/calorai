@@ -265,6 +265,75 @@
       "satFat": 9,
       "salt": 2,
       "note": "Estimate, likely 360–480 kcal. Assumed ~40 g bun (~105 kcal), ~65 g beef patty (~170 kcal), ~15 g bacon (~80 kcal), sauce/toppings (~65 kcal). Cheese would add ~60 kcal. Typical values, not looked up."
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Pancake with syrup",
+      "amount": "1 pancake (~70 g) with ~1½ tbsp syrup",
+      "calories": 230,
+      "protein": 4.5,
+      "carbs": 40,
+      "sugar": 17,
+      "fiber": 1,
+      "fat": 5.5,
+      "satFat": 1.5,
+      "salt": 0.6,
+      "note": "Estimate from the photo, likely 180–300 kcal: one ~12 cm pancake (~160 kcal) and ~25 g syrup or caramel (~70 kcal). If two pancakes were stacked, add ~160 kcal. Typical values, not looked up.",
+      "sources": [
+        {
+          "label": "Photo of the breakfast plate",
+          "url": "data/evidence/2026-12-17-pancake-with-syrup.jpg",
+          "detail": "Pancake with syrup, sugared mini donut, yogurt bowl with granola"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Mini donut, sugared",
+      "amount": "1 mini donut (~35 g)",
+      "calories": 140,
+      "protein": 2,
+      "carbs": 17,
+      "sugar": 7,
+      "fiber": 0.5,
+      "fat": 7,
+      "satFat": 3,
+      "salt": 0.2,
+      "note": "Estimate from the photo, likely 110–170 kcal: fried yeast dough with a sugar coating, ~400 kcal per 100 g. Typical values, not looked up.",
+      "sources": [
+        {
+          "label": "Photo of the breakfast plate",
+          "url": "data/evidence/2026-12-17-pancake-with-syrup.jpg",
+          "detail": "Sugared mini donut, top right"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Berry yogurt with granola, chocolate chips and cornflakes",
+      "amount": "1 bowl (~150 g yogurt, ~30 g granola, ~10 g chocolate chips, ~10 g cornflakes)",
+      "calories": 365,
+      "protein": 9.5,
+      "carbs": 54,
+      "sugar": 32,
+      "fiber": 2.8,
+      "fat": 12.5,
+      "satFat": 5.8,
+      "salt": 0.4,
+      "note": "Estimate from the photo, likely 300–450 kcal: fruit yogurt ~143 kcal, granola ~135 kcal, chocolate chips ~50 kcal, cornflakes ~38 kcal. Typical values, not looked up.",
+      "sources": [
+        {
+          "label": "Photo of the breakfast plate",
+          "url": "data/evidence/2026-12-17-pancake-with-syrup.jpg",
+          "detail": "Yogurt bowl, front"
+        }
+      ]
     }
   ],
   "activity": [
