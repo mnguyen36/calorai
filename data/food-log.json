@@ -334,6 +334,69 @@
           "detail": "Yogurt bowl, front"
         }
       ]
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "snack",
+      "category": "food",
+      "food": "Ribeye steak",
+      "amount": "250 g, cooked weight",
+      "calories": 725,
+      "protein": 60,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "fat": 52,
+      "satFat": 21,
+      "salt": 0.9,
+      "note": "Estimate, likely 600–800 kcal: cooked ribeye is ~290 kcal per 100 g (~24 g protein, ~21 g fat). Salt assumes light seasoning. If 250 g was the raw weight, ~560 kcal. Butter basting would add ~100 kcal per tablespoon."
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "snack",
+      "category": "food",
+      "food": "Broccoli, arugula and parmesan",
+      "amount": "3 broccoli florets (~30 g), arugula (~20 g), parmesan (~10 g)",
+      "calories": 55,
+      "protein": 4.6,
+      "carbs": 2.5,
+      "sugar": 0.8,
+      "fiber": 1.1,
+      "fat": 2.9,
+      "satFat": 1.9,
+      "salt": 0.2,
+      "note": "Estimate: broccoli ~10 kcal, arugula ~5 kcal, ~10 g parmesan ~40 kcal. No dressing assumed; a tablespoon of olive oil would add ~120 kcal."
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "snack",
+      "category": "food",
+      "food": "Baguette slices dipped in olive oil, salt and pepper",
+      "amount": "3 slices (~60 g) with ~1 tbsp olive oil",
+      "calories": 280,
+      "protein": 5.5,
+      "carbs": 33,
+      "sugar": 1.5,
+      "fiber": 1.5,
+      "fat": 14,
+      "satFat": 2,
+      "salt": 0.8,
+      "note": "Estimate, likely 220–360 kcal: ~60 g baguette (~165 kcal) and ~13 g olive oil soaked up (~115 kcal). Oil is the uncertain part; generous dipping can double it."
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Coke Zero",
+      "amount": "1 can (330 ml)",
+      "calories": 1,
+      "protein": 0,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.07,
+      "note": "Sugar-free; about 0.3 kcal per 100 ml."
     }
   ],
   "activity": [
