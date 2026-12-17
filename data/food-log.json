@@ -497,6 +497,20 @@
           "detail": "2,349 Cal, 8,169 steps, 3.23 mi, 112 Move Min, 3 Heart Pts"
         }
       ]
+    },
+    {
+      "date": "2026-12-17",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2986,
+      "note": "Full day from Google Fit Energy expended (Thu Dec 17). Logged walks: 07:02 morning walk 5m58s 41 Cal; 07:41 morning walk 50m49s 369 Cal; 10:21 morning walk 32m36s 241 Cal; 12:06 lunch walk 37m22s 299 Cal (about 127 min, 950 Cal of walks). Steps/distance not on this screen.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-17-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Thursday Dec 17: 2,986 Cal, with four walks"
+        }
+      ]
     }
   ]
 }
