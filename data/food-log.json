@@ -249,6 +249,22 @@
       "satFat": 5,
       "salt": 1,
       "note": "Estimate from typical USDA values for scrambled egg (~149 kcal/100 g, cooked with a little milk and fat). Salt includes ~0.5 g added. Cooked in butter or with cheese would add ~35–100 kcal."
+    },
+    {
+      "date": "2026-12-17",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Mini slider burger with bacon",
+      "amount": "150 g",
+      "calories": 420,
+      "protein": 22,
+      "carbs": 27,
+      "sugar": 5,
+      "fiber": 1.2,
+      "fat": 24,
+      "satFat": 9,
+      "salt": 2,
+      "note": "Estimate, likely 360–480 kcal. Assumed ~40 g bun (~105 kcal), ~65 g beef patty (~170 kcal), ~15 g bacon (~80 kcal), sauce/toppings (~65 kcal). Cheese would add ~60 kcal. Typical values, not looked up."
     }
   ],
   "activity": [
