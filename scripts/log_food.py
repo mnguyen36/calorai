@@ -402,6 +402,45 @@ def cmd_activity(a):
                        + ", ".join(f"{fmt_num(rec[k])} {lab}" for k, _, lab in ACTIVITY_FIELDS[:2] if k in rec), a.trailer or [])
 
 
+def cmd_edit(a):
+    """Change fields of one entry in place; sources and photos stay."""
+    data = load(a.file)
+    if not 1 <= a.number <= len(data["entries"]):
+        die(f"no entry #{a.number}; `list` shows the numbers")
+    e = data["entries"][a.number - 1]
+    before = describe(a.number, e)
+    changed = []
+    for field_, val in (("food", a.name), ("amount", a.amount), ("note", a.note), ("meal", a.meal), ("date", a.date)):
+        if val is not None:
+            if field_ == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", val):
+                die(f"date must be YYYY-MM-DD, got {val}")
+            e[field_] = val
+            changed.append(field_)
+    if a.calories is not None:
+        if a.calories < 0:
+            die("calories can't be negative")
+        e["calories"] = tidy(a.calories)
+        changed.append("calories")
+    if a.drink or a.food_cat:
+        e["category"] = "drink" if a.drink else "food"
+        changed.append("category")
+    for key, flag, _ in NUTRIENTS:
+        v = getattr(a, flag.replace("-", "_"))
+        if v is not None:
+            if v < 0:
+                die(f"--{flag} can't be negative")
+            e[key] = tidy(v)
+            changed.append(key)
+    if not changed:
+        die("nothing to change; give at least one field")
+    data["entries"][a.number - 1] = ordered(e)
+    save(a.file, data)
+    print("was:\n" + before + "\nnow:\n" + describe(a.number, e))
+    print(day_summary(data, e["date"]).splitlines()[-1])
+    if should_push(a):
+        publish([Path(a.file)], f"Correct {e['food']} on {e['date']}: {', '.join(changed)}", a.trailer or [])
+
+
 def cmd_list(a):
     data = load(a.file)
     print(day_summary(data, a.date or now().strftime("%Y-%m-%d")))
@@ -479,6 +518,20 @@ def main():
     ac.add_argument("--photo", help="screenshot to keep under data/evidence/ as the source")
     ac.add_argument("--photo-detail", help="what the screenshot shows")
     ac.set_defaults(func=cmd_activity)
+
+    ed = sub.add_parser("edit", parents=[pub], help="correct an entry by the number `list` shows")
+    ed.add_argument("number", type=int)
+    ed.add_argument("--name", help="new food name")
+    ed.add_argument("--calories", type=float)
+    ed.add_argument("--amount")
+    ed.add_argument("--note")
+    ed.add_argument("--meal", choices=MEALS)
+    ed.add_argument("--date")
+    ed.add_argument("--drink", action="store_true", help="make it a drink")
+    ed.add_argument("--food", dest="food_cat", action="store_true", help="make it food")
+    for _, flag, lab in NUTRIENTS:
+        ed.add_argument(f"--{flag}", type=float, metavar="G", help=f"{lab} in grams")
+    ed.set_defaults(func=cmd_edit)
 
     ls = sub.add_parser("list", help="show one day's entries and totals")
     ls.add_argument("date", nargs="?")

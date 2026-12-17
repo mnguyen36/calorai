@@ -86,6 +86,12 @@ with tempfile.TemporaryDirectory() as tmp:
     run(log, "add", "Bad", "1", "--date", "16.12.2026", ok=False)
     check(len(json.loads(log.read_text())["entries"]) == 2, "bad input is rejected without writing")
 
+    run(log, "edit", "2", "--calories", "58", "--amount", "1 bottle (200 ml)", "--sugar", "11.2")
+    e2 = json.loads(log.read_text())["entries"][1]
+    check(e2["calories"] == 58 and e2["sugar"] == 11.2 and e2["amount"] == "1 bottle (200 ml)" and len(e2["sources"]) == 1,
+          "edit changes the given fields and keeps the sources")
+    run(log, "edit", "2", ok=False)
+
     run(log, "remove", "2")
     check([x["food"] for x in json.loads(log.read_text())["entries"]] == [REPLAY[0][1]], "remove drops the numbered entry")
 
