@@ -701,6 +701,21 @@
       "satFat": 0,
       "salt": 0,
       "note": "Estimate: fruit sorbet ~130 kcal/100 g."
+    },
+    {
+      "date": "2026-12-18",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Coke Zero",
+      "amount": "400 ml",
+      "calories": 1,
+      "protein": 0,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.08,
+      "note": "Estimate: Coke Zero ~0.3 kcal/100 ml, sweetened with aspartame and acesulfame K."
     }
   ],
   "activity": [
