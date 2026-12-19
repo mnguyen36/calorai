@@ -858,6 +858,29 @@
       "satFat": 0.6,
       "salt": 0.3,
       "note": "Estimate: fried Vietnamese spring roll ~110–130 kcal each. A fresh (rice paper, not fried) roll would be ~40 kcal for half. Dipping sauce not included (~20 kcal per tbsp)."
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "snack",
+      "category": "food",
+      "food": "Ham and cheese baguette, warm",
+      "amount": "1 sandwich, ~22 cm (~100 g bread, ~30 g ham, ~30 g melted cheese)",
+      "calories": 410,
+      "protein": 23,
+      "carbs": 53,
+      "sugar": 3,
+      "fiber": 2.5,
+      "fat": 11,
+      "satFat": 6.5,
+      "salt": 2.5,
+      "note": "Estimate from the photo, eaten around 16:20: baguette ~270 kcal/100 g, cooked ham ~115 kcal/100 g, Emmental/Gouda-type cheese ~360 kcal/100 g. No butter visible; butter would add ~70 kcal per 10 g.",
+      "sources": [
+        {
+          "label": "Sandwich (photo)",
+          "url": "data/evidence/2026-12-19-ham-and-cheese-baguette-warm.jpg",
+          "detail": "Warm ham and melted cheese baguette, photographed 16:20"
+        }
+      ]
     }
   ],
   "activity": [
