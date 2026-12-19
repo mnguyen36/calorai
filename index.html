@@ -90,6 +90,8 @@
     .tile .l { font-size: 12px; color: var(--ink-2); }
     .tile .v { font-size: 18px; font-weight: 650; }
     .tile .n { font-size: 12px; color: var(--ink-2); }
+    .tile .mini { height: 5px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 5px 0 3px; }
+    .tile .mini > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 
     /* Column chart (week) */
     .colchart { position: relative; height: 200px; margin-top: 6px; }
@@ -281,7 +283,7 @@
     }).filter(Boolean);
   }
   function clean(raw) {
-    var goal = num(raw && raw.goal) || 2000;
+    var goal = num(raw && raw.goal) || 2000, proteinGoal = num(raw && raw.proteinGoal);
     var entries = (raw && Array.isArray(raw.entries) ? raw.entries : []).filter(function (e) {
       return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.food === 'string' && e.food.trim() && num(e.calories) != null;
     }).map(function (e) {
@@ -314,13 +316,13 @@
       if (r.burned == null && r.steps == null) return;
       if (!activity[a.date] || (r.burned != null && activity[a.date].burned == null)) activity[a.date] = r;
     });
-    return { goal: goal, entries: entries, byDay: byDay, activity: activity };
+    return { goal: goal, proteinGoal: proteinGoal, entries: entries, byDay: byDay, activity: activity };
   }
   function scope(cat) {
     if (!cat) return ALL;
     var entries = ALL.entries.filter(function (e) { return e.category === cat; }), byDay = {};
     entries.forEach(function (e) { (byDay[e.date] = byDay[e.date] || []).push(e); });
-    return { goal: ALL.goal, entries: entries, byDay: byDay, activity: ALL.activity };
+    return { goal: ALL.goal, proteinGoal: ALL.proteinGoal, entries: entries, byDay: byDay, activity: ALL.activity };
   }
   function burnedOn(d) { var a = DATA.activity[d]; return a && a.burned != null ? a.burned : null; }
   function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)); }
@@ -384,12 +386,24 @@
                    ['fat', 'Fat'], ['satFat', 'Saturated fat'], ['salt', 'Salt']];
   function fmtG(n) { return (n > 0 && n < 1 ? Math.round(n * 100) / 100 : Math.round(n * 10) / 10).toLocaleString() + ' g'; }
 
-  function macroTiles(list) {
+  // nDays: how many logged days the list covers (1 in the day view), so protein can be compared with the daily target.
+  function macroTiles(list, nDays) {
     return NUTRIENTS.map(function (m) {
       var has = list.filter(function (e) { return e[m[0]] != null; });
       if (!has.length) return null;
       var note = has.length < list.length ? 'from ' + has.length + ' of ' + list.length + ' entries' : '';
-      return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(sum(has, m[0])) }), note ? el('div', { class: 'n', text: note }) : null]);
+      var total = sum(has, m[0]), pg = DATA.proteinGoal;
+      if (m[0] === 'protein' && pg && nDays) {
+        var per = total / nDays, pct = per / pg * 100;
+        var gn = nDays === 1
+          ? (per >= pg ? 'target of ' + fmt(pg) + ' g met' : fmt(pg - per) + ' g to the ' + fmt(pg) + ' g target')
+          : 'avg ' + fmt(per) + ' g/day · target ' + fmt(pg) + ' g';
+        return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(total) }),
+          el('div', { class: 'mini', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': pg, 'aria-valuenow': Math.round(per), 'aria-label': 'Protein per day against target' },
+            [el('span', { style: 'width:' + Math.min(100, pct) + '%' })]),
+          el('div', { class: 'n', text: gn + (note ? ' · ' + note : '') })]);
+      }
+      return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(total) }), note ? el('div', { class: 'n', text: note }) : null]);
     }).filter(Boolean);
   }
 
@@ -447,7 +461,7 @@
       el('div', { class: 'tiles' }, [
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Entries' }), el('div', { class: 'v', text: list.length })]),
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Of goal' }), el('div', { class: 'v', text: Math.round(total / goal * 100) + '%' })])
-      ].concat(macroTiles(list)))
+      ].concat(macroTiles(list, 1)))
     ]));
 
     var ac = activityCard(d, total); if (ac) out.push(ac);
@@ -580,7 +594,7 @@
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days logged' }), el('div', { class: 'v', text: logged.length + ' / ' + elapsed }), el('div', { class: 'n', text: 'of days so far' })]),
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days over goal' }), el('div', { class: 'v', text: over })]),
         el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Entries' }), el('div', { class: 'v', text: list.length })])
-      ].concat(activityTiles(days), macroTiles(list)))
+      ].concat(activityTiles(days), macroTiles(list, logged.length)))
     ]);
   }
 

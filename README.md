@@ -25,6 +25,7 @@ page picks them up on the next deploy.
 ```json
 {
   "goal": 2000,
+  "proteinGoal": 150,
   "entries": [
     {
       "date": "2026-12-16", "meal": "breakfast", "category": "drink",

@@ -145,6 +145,9 @@ def day_summary(data, date):
     lines.append(f"{date}: {fmt_num(total)} kcal of {goal} "
                  f"({'%g over' % (total - goal) if total > goal else '%g left' % (goal - total)}) · "
                  f"food {fmt_num(by_cat['food'])} · drinks {fmt_num(by_cat['drink'])}")
+    if data.get("proteinGoal") and items:
+        prot = sum(e.get("protein") or 0 for _, e in items)
+        lines[-1] += f" · protein {fmt_num(round(prot, 1))} of {fmt_num(data['proteinGoal'])} g"
     return "\n".join(lines)
 
 
