@@ -826,6 +826,38 @@
       "satFat": 3,
       "salt": 0.7,
       "note": "Estimate, same slider as Dec 17 (#12)."
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Beef pho (small bowl)",
+      "amount": "1 small bowl (~150 g noodles, ~70 g beef, ~350 ml broth)",
+      "calories": 380,
+      "protein": 22,
+      "carbs": 45,
+      "sugar": 3,
+      "fiber": 1.5,
+      "fat": 10,
+      "satFat": 4,
+      "salt": 3,
+      "note": "Estimate, same as the small beef pho on Dec 16 (#5). Assumed beef; chicken pho would be ~30 kcal less. Most of the salt is in the broth."
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Spring roll, fried (half)",
+      "amount": "½ roll (~25 g)",
+      "calories": 60,
+      "protein": 2.5,
+      "carbs": 6,
+      "sugar": 0.5,
+      "fiber": 0.4,
+      "fat": 3,
+      "satFat": 0.6,
+      "salt": 0.3,
+      "note": "Estimate: fried Vietnamese spring roll ~110–130 kcal each. A fresh (rice paper, not fried) roll would be ~40 kcal for half. Dipping sauce not included (~20 kcal per tbsp)."
     }
   ],
   "activity": [
