@@ -383,10 +383,12 @@ def cmd_activity(a):
     if a.note:
         rec["note"] = a.note
     files = [Path(a.file)]
-    if a.photo:
-        src, dest, rel = evidence_path(a.photo, date, f"{a.source_name} activity")
-        rec["sources"] = [{"label": f"{a.source_name} screenshot", "url": rel,
-                           **({"detail": a.photo_detail} if a.photo_detail else {})}]
+    details = a.photo_detail or []
+    for i, photo in enumerate(a.photo or []):
+        src, dest, rel = evidence_path(photo, date, f"{a.source_name} activity")
+        detail = details[i] if i < len(details) else None
+        rec.setdefault("sources", []).append({"label": f"{a.source_name} screenshot", "url": rel,
+                                              **({"detail": detail} if detail else {})})
         shutil.copyfile(src, dest)
         files.append(dest)
     rec = {k: v for k, v in rec.items() if v is not None}
@@ -515,8 +517,8 @@ def main():
     ac.add_argument("--move-min", type=float, help="Google Fit Move Minutes")
     ac.add_argument("--heart-pts", type=float, help="Google Fit Heart Points")
     ac.add_argument("--note")
-    ac.add_argument("--photo", help="screenshot to keep under data/evidence/ as the source")
-    ac.add_argument("--photo-detail", help="what the screenshot shows")
+    ac.add_argument("--photo", action="append", help="screenshot to keep under data/evidence/ as the source (repeatable)")
+    ac.add_argument("--photo-detail", action="append", help="what the screenshot shows (repeatable, one per --photo, in order)")
     ac.set_defaults(func=cmd_activity)
 
     ed = sub.add_parser("edit", parents=[pub], help="correct an entry by the number `list` shows")
