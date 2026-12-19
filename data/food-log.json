@@ -716,6 +716,54 @@
       "satFat": 0,
       "salt": 0.08,
       "note": "Estimate: Coke Zero ~0.3 kcal/100 ml, sweetened with aspartame and acesulfame K."
+    },
+    {
+      "date": "2026-12-18",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Boneless fried chicken",
+      "amount": "5 pieces (~175 g)",
+      "calories": 490,
+      "protein": 31,
+      "carbs": 21,
+      "sugar": 1,
+      "fiber": 0.5,
+      "fat": 30,
+      "satFat": 4.5,
+      "salt": 2.1,
+      "note": "Estimate, later in the evening: breaded fried chicken ~280 kcal/100 g, ~35 g per piece. Unsauced assumed; a sweet glaze (e.g. yangnyeom) would add ~100–150 kcal."
+    },
+    {
+      "date": "2026-12-18",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Soju",
+      "amount": "5 shots (~50 ml each, ~16.5% ABV)",
+      "calories": 250,
+      "protein": 0,
+      "carbs": 1,
+      "sugar": 0.5,
+      "fiber": 0,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0,
+      "note": "Estimate: ~32 g alcohol (7 kcal/g) plus a little sugar; a 360 ml bottle of regular soju is ~400 kcal. Calories here are mostly alcohol, so the carb figure is near zero."
+    },
+    {
+      "date": "2026-12-18",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Chocolate cake",
+      "amount": "50 g",
+      "calories": 185,
+      "protein": 2.5,
+      "carbs": 25,
+      "sugar": 18,
+      "fiber": 1,
+      "fat": 9,
+      "satFat": 3.5,
+      "salt": 0.2,
+      "note": "Estimate: frosted chocolate cake ~370 kcal/100 g (USDA)."
     }
   ],
   "activity": [
@@ -748,6 +796,26 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-17-google-fit-activity.png",
           "detail": "Google Fit Energy expended, Thursday Dec 17: 2,986 Cal, with four walks"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 3959,
+      "steps": 18389,
+      "note": "Full day from Google Fit (Fri Dec 18): 3,959 Cal energy expended, 18,389 steps. Walks: 07:18 8m24s, 349 steps, 58 Cal; 09:48 33m44s, 1,629 steps, 233 Cal; 10:39 20m48s, 1,073 steps, 176 Cal; 11:56 lunch walk 52m41s, 410 Cal.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-18-google-fit-activity.png",
+          "detail": "Google Fit My activity, Fri Dec 18: 18,389 steps"
+        },
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-18-google-fit-activity-2.png",
+          "detail": "Google Fit Energy expended, Fri Dec 18: 3,959 Cal"
         }
       ]
     }
