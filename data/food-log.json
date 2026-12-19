@@ -764,6 +764,68 @@
       "satFat": 3.5,
       "salt": 0.2,
       "note": "Estimate: frosted chocolate cake ~370 kcal/100 g (USDA)."
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Boiled egg",
+      "amount": "1 large egg (~50 g edible), with salt",
+      "calories": 80,
+      "protein": 6.3,
+      "carbs": 0.6,
+      "sugar": 0.6,
+      "fiber": 0,
+      "fat": 5.3,
+      "satFat": 1.6,
+      "salt": 0.4,
+      "note": "Estimate: boiled egg ~155 kcal/100 g (USDA), plus a pinch of salt.",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-19-boiled-egg.jpg",
+          "detail": "Egg in an egg cup, mixed greens, cherry tomatoes, cucumber"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Side salad with tomatoes and cucumber",
+      "amount": "~40 g mixed greens, ~60 g cherry tomatoes, ~70 g cucumber, ~1 tsp oil dressing",
+      "calories": 75,
+      "protein": 1.7,
+      "carbs": 5,
+      "sugar": 3.5,
+      "fiber": 2,
+      "fat": 5.2,
+      "satFat": 0.7,
+      "salt": 0.4,
+      "note": "Estimate from the photo: the vegetables are ~30 kcal; the dressing oil (~44 kcal per tsp) is most of it.",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-19-boiled-egg.jpg",
+          "detail": "Same plate as the boiled egg"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Mini slider burger with bacon (very small)",
+      "amount": "50 g, half slice of bacon",
+      "calories": 140,
+      "protein": 6.5,
+      "carbs": 10,
+      "sugar": 2,
+      "fiber": 0.4,
+      "fat": 8,
+      "satFat": 3,
+      "salt": 0.7,
+      "note": "Estimate, same slider as Dec 17 (#12)."
     }
   ],
   "activity": [
