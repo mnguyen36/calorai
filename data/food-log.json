@@ -1011,7 +1011,7 @@
     },
     {
       "date": "2026-12-20",
-      "meal": "lunch",
+      "meal": "snack",
       "category": "drink",
       "food": "Lipton Ice Tea Peach",
       "amount": "1 can (330 ml)",
@@ -1033,7 +1033,7 @@
     },
     {
       "date": "2026-12-20",
-      "meal": "lunch",
+      "meal": "snack",
       "category": "food",
       "food": "Lemon cake",
       "amount": "1 slice (~80 g)",
