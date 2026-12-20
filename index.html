@@ -47,31 +47,64 @@
     .dim { color: var(--ink-2); }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; }
-    .brand small { font-weight: 500; color: var(--ink-2); font-size: 15px; }
-    header.top a { color: var(--ink-2); font-size: 14px; text-decoration: none; }
-    header.top a:hover { color: var(--accent); }
-
-    /* Controls: one row above everything they scope */
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 6px; }
-    .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; }
-    .seg a { padding: 5px 14px; border-radius: 8px; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px; }
-    .seg a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-    .nav { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
-    .icon-btn, .text-btn {
-      display: inline-grid; place-items: center; height: 34px; min-width: 34px; padding: 0 10px;
-      border: 1px solid var(--border); border-radius: 9px; background: var(--surface); text-decoration: none;
-      color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
+    /* Top bar: brand and the zoom level, sticky so they stay in reach */
+    .bar {
+      position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 0 16px;
+      background: color-mix(in srgb, var(--page) 82%, transparent);
+      -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+      border-bottom: 1px solid transparent; transition: border-color .2s;
     }
-    .seg-sm a { padding: 4px 11px; font-size: 13px; }
-    @media (max-width: 520px) { .seg-sm { order: 3; } .nav { margin-left: auto; } }
-    .icon-btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
-    .icon-btn:hover, .text-btn:hover { border-color: var(--accent); }
-    .crumbs { font-size: 14px; color: var(--ink-2); margin: 6px 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
-    .crumbs a { color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted currentColor; }
-    .crumbs a:hover { color: var(--accent); }
-    .crumbs strong { color: var(--ink); font-size: 20px; letter-spacing: -.01em; }
+    .bar.stuck { border-bottom-color: var(--border); }
+    .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+    .brand .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); font-size: 17px; }
+    .views { display: inline-flex; position: relative; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+    .views a {
+      position: relative; padding: 6px 16px; border-radius: 999px; text-decoration: none;
+      color: var(--ink-2); font-weight: 600; font-size: 14px; line-height: 20px; transition: color .15s, background .15s;
+    }
+    .views a:hover { color: var(--ink); }
+    .views a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(16,20,26,.12), 0 0 0 1px var(--border); }
+
+    /* Period: where you are, and the one control that moves through time */
+    .period { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 12px; }
+    .period-text { min-width: 0; }
+    .eyebrow { font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; min-height: 20px; }
+    .eyebrow a { color: var(--ink-2); text-decoration: none; }
+    .eyebrow a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .title { margin: 2px 0 0; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+    .title strong { font-weight: inherit; }
+    .sm { display: none; }
+    .badge { font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--link); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
+    .stepper { flex: none; display: inline-flex; align-items: stretch; height: 38px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgba(16,20,26,.05); overflow: hidden; }
+    .stepper a { display: grid; place-items: center; min-width: 40px; padding: 0 4px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .stepper a + a { border-left: 1px solid var(--border); }
+    .stepper a:hover { background: var(--surface-2); }
+    .stepper a svg { width: 18px; height: 18px; }
+    .stepper #today { padding: 0 14px; }
+    .stepper a[aria-disabled="true"] { color: var(--ink-2); opacity: .45; pointer-events: none; }
+    .stepper #today[aria-disabled="true"] { opacity: 1; color: var(--ink-2); font-weight: 500; }
+
+    /* Category: a filter, so it looks like chips, not like the view switch */
+    .chips { display: flex; gap: 8px; margin: 0 0 16px; }
+    .chips a {
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); text-decoration: none; font-size: 13px; font-weight: 600;
+    }
+    .chips a:hover { color: var(--ink); border-color: var(--axis); }
+    .chips a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+    .chips a .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .55; }
+
+    @media (max-width: 520px) {
+      .bar-in { height: 52px; }
+      .brand .name { display: none; }
+      .views { flex: 1; max-width: 300px; }
+      .views a { flex: 1; text-align: center; padding: 6px 0; }
+      .title { font-size: 22px; gap: 4px 8px; }
+      .lg { display: none; } .sm { display: inline; }
+      .stepper { height: 36px; } .stepper a { min-width: 36px; } .stepper #today { padding: 0 11px; }
+      .period { margin-top: 12px; }
+    }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 14px; }
     .card h2 { font-size: 15px; margin: 0 0 2px; }
@@ -223,31 +256,35 @@
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
-      <div class="brand"><span aria-hidden="true">🥑</span> CalorAI <small>· food diary</small></div>
-      <a href="tracker.html">Tracker app →</a>
+    <header class="bar" id="bar">
+      <div class="bar-in">
+        <a id="home" class="brand" href="#" aria-label="CalorAI, today"><span class="mark" aria-hidden="true">🥑</span><span class="name">CalorAI</span></a>
+        <nav class="views" aria-label="View">
+          <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
+        </nav>
+      </div>
     </header>
 
-    <div class="controls" role="toolbar" aria-label="View">
-      <nav class="seg" aria-label="Zoom level">
-        <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
-      </nav>
-      <div class="nav">
-        <a id="prev" class="icon-btn" href="#" aria-label="Previous">‹</a>
-        <a id="today" class="text-btn" href="#">Today</a>
-        <a id="next" class="icon-btn" href="#" aria-label="Next">›</a>
+    <section class="period">
+      <div class="period-text" aria-live="polite">
+        <div id="crumbs" class="eyebrow"></div>
+        <h1 id="title" class="title"></h1>
       </div>
-      <nav class="seg seg-sm" aria-label="Category">
-        <a id="c-all" href="#">All</a><a id="c-food" href="#">Food</a><a id="c-drink" href="#">Drinks</a>
-      </nav>
-    </div>
-    <div id="crumbs" class="crumbs" aria-live="polite"></div>
+      <div class="stepper" role="group" aria-label="Move in time">
+        <a id="prev" href="#" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></a>
+        <a id="today" href="#">Today</a>
+        <a id="next" href="#" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></a>
+      </div>
+    </section>
+    <nav class="chips" aria-label="Category">
+      <a id="c-all" href="#">All</a><a id="c-food" href="#"><span class="dot" aria-hidden="true"></span>Food</a><a id="c-drink" href="#"><span class="dot" aria-hidden="true"></span>Drinks</a>
+    </nav>
 
     <main id="app"><p class="card empty">Loading…</p></main>
 
     <footer>
       <p id="freshness" class="freshness"></p>
-      Read from <code>data/food-log.json</code> in the repo.
+      Read from <code>data/food-log.json</code> in the repo · <a href="tracker.html">Tracker app</a>.
       <span class="keys">Keys: <kbd>←</kbd> <kbd>→</kbd> move · <kbd>d</kbd> <kbd>w</kbd> <kbd>m</kbd> zoom · <kbd>t</kbd> today</span>
     </footer>
   </div>
@@ -755,19 +792,34 @@
     var n = step(r, 1), nextStart = r.view === 'day' ? iso(n) : period({ view: r.view, date: n }).from;
     next.href = href(r.view, n);
     next.setAttribute('aria-disabled', nextStart > todayISO() ? 'true' : 'false');
-    document.getElementById('today').href = href(r.view, new Date());
 
-    var c = document.getElementById('crumbs'); c.textContent = '';
-    var month = el('a', { href: href('month', r.date), text: fmtDate(r.date, { month: 'long', year: 'numeric' }) });
-    var ws = weekStart(r.date);
-    var weekTxt = 'Week of ' + fmtDate(ws, { month: 'short', day: 'numeric' });
-    var sep = function () { return el('span', { 'aria-hidden': 'true', text: '›' }); };
-    if (r.view === 'month') c.appendChild(el('strong', { text: fmtDate(r.date, { month: 'long', year: 'numeric' }) }));
-    else if (r.view === 'week') { c.appendChild(month); c.appendChild(sep()); c.appendChild(el('strong', { text: weekTxt + ' – ' + fmtDate(addDays(ws, 6), { month: 'short', day: 'numeric' }) })); }
-    else {
-      c.appendChild(month); c.appendChild(sep()); c.appendChild(el('a', { href: href('week', r.date), text: weekTxt })); c.appendChild(sep());
-      var t = iso(r.date) === todayISO() ? 'Today · ' : iso(r.date) === iso(addDays(new Date(), -1)) ? 'Yesterday · ' : '';
-      c.appendChild(el('strong', { text: t + fmtDate(r.date, { weekday: 'long', month: 'short', day: 'numeric' }) }));
+    var cur = period({ view: r.view, date: new Date() }), shown = r.view === 'day' ? iso(r.date) : period(r).from;
+    var onToday = r.view === 'day' ? shown === todayISO() : shown === cur.from;
+    var today = document.getElementById('today');
+    today.href = href(r.view, new Date(), r.cat);
+    today.setAttribute('aria-disabled', onToday ? 'true' : 'false');
+    document.getElementById('home').href = href('day', new Date());
+
+    var c = document.getElementById('crumbs'), t = document.getElementById('title');
+    c.textContent = ''; t.textContent = ''; delete t.dataset.label;
+    var sep = function () { return el('span', { 'aria-hidden': 'true', text: '/' }); };
+    var ws = weekStart(r.date), we = addDays(ws, 6);
+    var monthLink = el('a', { href: href('month', r.date) }, [el('span', { class: 'lg', text: fmtDate(r.date, { month: 'long', year: 'numeric' }) }), el('span', { class: 'sm', text: fmtDate(r.date, { month: 'short', year: 'numeric' }) })]);
+    if (r.view === 'month') {
+      c.appendChild(el('span', { text: String(r.date.getFullYear()) }));
+      t.dataset.label = fmtDate(r.date, { month: 'long', year: 'numeric' });
+      t.appendChild(el('strong', {}, [el('span', { class: 'lg', text: t.dataset.label }), el('span', { class: 'sm', text: fmtDate(r.date, { month: 'long' }) })]));
+    } else if (r.view === 'week') {
+      c.appendChild(monthLink);
+      var sameMonth = ws.getMonth() === we.getMonth();
+      t.appendChild(el('strong', { text: fmtDate(ws, { month: 'short', day: 'numeric' }) + ' – ' + fmtDate(we, sameMonth ? { day: 'numeric' } : { month: 'short', day: 'numeric' }) }));
+    } else {
+      c.appendChild(monthLink); c.appendChild(sep());
+      c.appendChild(el('a', { href: href('week', r.date), text: 'Week of ' + fmtDate(ws, { month: 'short', day: 'numeric' }) }));
+      t.dataset.label = fmtDate(r.date, { weekday: 'long', month: 'short', day: 'numeric' });
+      t.appendChild(el('strong', {}, [el('span', { class: 'lg', text: t.dataset.label }), el('span', { class: 'sm', text: fmtDate(r.date, { weekday: 'short', month: 'short', day: 'numeric' }) })]));
+      var rel = iso(r.date) === todayISO() ? 'Today' : iso(r.date) === iso(addDays(new Date(), -1)) ? 'Yesterday' : '';
+      if (rel) t.appendChild(el('span', { class: 'badge', text: rel }));
     }
   }
 
@@ -780,10 +832,13 @@
     var parts = r.view === 'week' ? renderWeek(r) : r.view === 'month' ? renderMonth(r) : renderDay(r);
     app.textContent = '';
     parts.forEach(function (p) { app.appendChild(p); });
-    document.title = 'CalorAI · ' + document.getElementById('crumbs').querySelector('strong').textContent + (CAT ? ' · ' + (CAT === 'drink' ? 'Drinks' : 'Food') : '');
+    document.title = 'CalorAI · ' + (document.getElementById('title').dataset.label || document.getElementById('title').querySelector('strong').textContent) + (CAT ? ' · ' + (CAT === 'drink' ? 'Drinks' : 'Food') : '');
   }
 
   window.addEventListener('hashchange', render);
+  var bar = document.getElementById('bar');
+  var onScroll = function () { bar.classList.toggle('stuck', window.scrollY > 4); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || /input|select|textarea/i.test(e.target.tagName)) return;
     var r = route(), map = { d: 'day', w: 'week', m: 'month' };
