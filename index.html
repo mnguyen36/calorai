@@ -64,6 +64,8 @@
       border: 1px solid var(--border); border-radius: 9px; background: var(--surface); text-decoration: none;
       color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
     }
+    .seg-sm a { padding: 4px 11px; font-size: 13px; }
+    @media (max-width: 520px) { .seg-sm { order: 3; } .nav { margin-left: auto; } }
     .icon-btn[aria-disabled="true"] { opacity: .35; pointer-events: none; }
     .icon-btn:hover, .text-btn:hover { border-color: var(--accent); }
     .crumbs { font-size: 14px; color: var(--ink-2); margin: 6px 0 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
@@ -85,13 +87,6 @@
     .meter { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 14px 0 4px; }
     .meter > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
     .meter.over > span { background: var(--warning); }
-    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 16px; }
-    .tile { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
-    .tile .l { font-size: 12px; color: var(--ink-2); }
-    .tile .v { font-size: 18px; font-weight: 650; }
-    .tile .n { font-size: 12px; color: var(--ink-2); }
-    .tile .mini { height: 5px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 5px 0 3px; }
-    .tile .mini > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 
     /* Column chart (week) */
     .colchart { position: relative; height: 200px; margin-top: 6px; }
@@ -164,14 +159,16 @@
     .meal-h { display: flex; justify-content: space-between; font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
     details.entry { border-bottom: 1px solid var(--grid); }
     details.entry:last-child { border-bottom: 0; }
-    details.entry summary { list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; cursor: pointer; }
+    details.entry summary { list-style: none; display: grid; grid-template-columns: 14px 1fr auto; gap: 0 10px; align-items: baseline; padding: 10px 0; cursor: pointer; }
     details.entry summary::-webkit-details-marker { display: none; }
-    details.entry summary .name::before { content: "›"; display: inline-block; width: 14px; color: var(--ink-2); transition: transform .15s; }
-    details.entry[open] summary .name::before { transform: rotate(90deg); }
-    .name small { display: block; color: var(--ink-2); font-size: 13px; padding-left: 14px; }
+    details.entry summary .chev { color: var(--ink-2); transition: transform .15s; justify-self: center; }
+    details.entry[open] summary .chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) { details.entry summary .chev { transition: none; } }
+    .name { min-width: 0; }
+    .name small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 1px; }
     .kcal { white-space: nowrap; font-weight: 600; }
     .chip { font-size: 11px; font-weight: 600; border-radius: 99px; padding: 1px 7px; margin-left: 6px; background: var(--surface-2); color: var(--ink-2); vertical-align: 1px; }
-    .detail { padding: 2px 0 14px 14px; font-size: 14px; }
+    .detail { padding: 2px 0 14px 24px; font-size: 14px; }
     .macros { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 10px; }
     .macros div { background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
     .macros b { display: block; font-size: 15px; }
@@ -193,9 +190,33 @@
     main.reloading { opacity: .55; transition: opacity .15s; }
     footer code { font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
     kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+    /* Compact stat strip and nutrient list (replace the tile mosaic) */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px 14px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--grid); }
+    .stat { min-width: 0; }
+    .stat .l { font-size: 12px; color: var(--ink-2); }
+    .stat .v { font-size: 19px; font-weight: 650; white-space: nowrap; }
+    .stat .v small { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-left: 2px; }
+    .stat .n { font-size: 12px; color: var(--ink-2); }
+    .stat .mini { height: 5px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 5px 0 3px; }
+    .stat .mini > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+    .summary-line { font-size: 14px; color: var(--ink-2); margin: 10px 0 0; }
+    .nutri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--grid); }
+    .nutri div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; min-width: 0; }
+    .nutri dt { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nutri dd { margin: 0; font-weight: 600; white-space: nowrap; }
+    .fine { font-size: 12px; color: var(--ink-2); margin: 8px 0 0; }
+    details.more { margin-top: 12px; border-top: 1px solid var(--grid); padding-top: 10px; font-size: 14px; }
+    details.more > summary { cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600; }
+    details.more > summary:hover { color: var(--accent); }
+    details.more .detail { padding: 8px 0 0; }
+    .keys { white-space: nowrap; }
+    @media (hover: none) { .keys { display: none; } }
     @media (max-width: 520px) {
       .hero { font-size: 40px; }
-      .nav { margin-left: 0; }
+      .nutri { grid-template-columns: repeat(2, 1fr); }
+      .stats.four { grid-template-columns: repeat(2, 1fr); }
+      .hide-sm { display: none; }
+      .card { padding: 16px; }
       .cal .cell .kc { display: none; }
     }
   </style>
@@ -211,14 +232,14 @@
       <nav class="seg" aria-label="Zoom level">
         <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
       </nav>
-      <nav class="seg" aria-label="Category">
-        <a id="c-all" href="#">All</a><a id="c-food" href="#">Food</a><a id="c-drink" href="#">Drinks</a>
-      </nav>
       <div class="nav">
         <a id="prev" class="icon-btn" href="#" aria-label="Previous">‹</a>
         <a id="today" class="text-btn" href="#">Today</a>
         <a id="next" class="icon-btn" href="#" aria-label="Next">›</a>
       </div>
+      <nav class="seg seg-sm" aria-label="Category">
+        <a id="c-all" href="#">All</a><a id="c-food" href="#">Food</a><a id="c-drink" href="#">Drinks</a>
+      </nav>
     </div>
     <div id="crumbs" class="crumbs" aria-live="polite"></div>
 
@@ -227,7 +248,7 @@
     <footer>
       <p id="freshness" class="freshness"></p>
       Read from <code>data/food-log.json</code> in the repo.
-      Keys: <kbd>←</kbd> <kbd>→</kbd> move · <kbd>d</kbd> <kbd>w</kbd> <kbd>m</kbd> zoom · <kbd>t</kbd> today
+      <span class="keys">Keys: <kbd>←</kbd> <kbd>→</kbd> move · <kbd>d</kbd> <kbd>w</kbd> <kbd>m</kbd> zoom · <kbd>t</kbd> today</span>
     </footer>
   </div>
   <div id="tip" class="tooltip" hidden></div>
@@ -379,33 +400,9 @@
   }
 
   // ---------- shared pieces ----------
-  function overTag(total) { return total > DATA.goal ? el('span', { class: 'over-tag', text: fmt(total - DATA.goal) + ' over' }) : null; }
-
-  // Nutrients an entry may carry, in grams. Each is summed only over entries that record it.
   var NUTRIENTS = [['protein', 'Protein'], ['carbs', 'Carbs'], ['sugar', 'Sugar'], ['fiber', 'Fiber'],
                    ['fat', 'Fat'], ['satFat', 'Saturated fat'], ['salt', 'Salt']];
   function fmtG(n) { return (n > 0 && n < 1 ? Math.round(n * 100) / 100 : Math.round(n * 10) / 10).toLocaleString() + ' g'; }
-
-  // nDays: how many logged days the list covers (1 in the day view), so protein can be compared with the daily target.
-  function macroTiles(list, nDays) {
-    return NUTRIENTS.map(function (m) {
-      var has = list.filter(function (e) { return e[m[0]] != null; });
-      if (!has.length) return null;
-      var note = has.length < list.length ? 'from ' + has.length + ' of ' + list.length + ' entries' : '';
-      var total = sum(has, m[0]), pg = DATA.proteinGoal;
-      if (m[0] === 'protein' && pg && nDays) {
-        var per = total / nDays, pct = per / pg * 100;
-        var gn = nDays === 1
-          ? (per >= pg ? 'target of ' + fmt(pg) + ' g met' : fmt(pg - per) + ' g to the ' + fmt(pg) + ' g target')
-          : 'avg ' + fmt(per) + ' g/day · target ' + fmt(pg) + ' g';
-        return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(total) }),
-          el('div', { class: 'mini', role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': pg, 'aria-valuenow': Math.round(per), 'aria-label': 'Protein per day against target' },
-            [el('span', { style: 'width:' + Math.min(100, pct) + '%' })]),
-          el('div', { class: 'n', text: gn + (note ? ' · ' + note : '') })]);
-      }
-      return el('div', { class: 'tile' }, [el('div', { class: 'l', text: m[1] }), el('div', { class: 'v', text: fmtG(total) }), note ? el('div', { class: 'n', text: note }) : null]);
-    }).filter(Boolean);
-  }
 
   function hbars(rows, total) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([1]));
@@ -422,6 +419,7 @@
 
   function catCard(list, what) {
     if (CAT || !list.length) return null;
+    if (!list.some(function (e) { return e.category === 'drink'; }) || !list.some(function (e) { return e.category === 'food'; })) return null;
     var rows = [['food', 'Food'], ['drink', 'Drinks']].map(function (c) {
       var l = list.filter(function (e) { return e.category === c[0]; });
       var sug = l.filter(function (e) { return e.sugar != null; });
@@ -429,7 +427,7 @@
                sub: l.length + (l.length === 1 ? ' item' : ' items') + (sug.length ? ' · ' + fmtG(sum(sug, 'sugar')) + ' sugar' : '') };
     });
     return el('section', { class: 'card' }, [el('h2', { text: 'Food vs drinks' }),
-      el('p', { class: 'sub', text: 'kcal and share of the ' + what + '. Use the Food / Drinks filter above to see one on its own.' }),
+      el('p', { class: 'sub', text: 'kcal and share of the ' + what }),
       hbars(rows, sum(list))]);
   }
 
@@ -458,106 +456,106 @@
       ]),
       el('div', { class: 'meter' + (total > goal ? ' over' : ''), role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': goal, 'aria-valuenow': Math.round(total), 'aria-label': 'Calories against goal' },
         [el('span', { style: 'width:' + Math.min(100, total / goal * 100) + '%' })]),
-      el('div', { class: 'tiles' }, [
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Entries' }), el('div', { class: 'v', text: list.length })]),
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Of goal' }), el('div', { class: 'v', text: Math.round(total / goal * 100) + '%' })])
-      ].concat(macroTiles(list, 1)))
-    ]));
-
-    var ac = activityCard(d, total); if (ac) out.push(ac);
+      daySummaryStats(d, list, total)
+    ].concat(nutrientList(list, 1), [activityDetails(d)])));
 
     if (!list.length) {
       out.push(el('p', { class: 'card empty', text: d > todayISO() ? 'This day hasn’t happened yet.' : 'Nothing logged for this day.' }));
       return out;
     }
 
-    var cd = catCard(list, 'day'); if (cd) out.push(cd);
-
-    // high level: where the calories came from
     var meals = {};
     list.forEach(function (e) { (meals[e.meal] = meals[e.meal] || []).push(e); });
     var order = MEALS.filter(function (m) { return meals[m]; }).concat(Object.keys(meals).filter(function (m) { return MEALS.indexOf(m) < 0; }));
-    if (order.length > 1) {
-      out.push(el('section', { class: 'card' }, [
-        el('h2', { text: 'By meal' }), el('p', { class: 'sub', text: 'kcal and share of the day' }),
-        hbars(order.map(function (m) { return { label: cap(m), value: sum(meals[m]) }; }), total)
-      ]));
-    }
-
-    // deep dive: every entry, expandable to macros + evidence
-    var log = el('section', { class: 'card' }, [el('h2', { text: 'What I ate' }), el('p', { class: 'sub', text: 'Open an item for macros and the sources behind its calorie figure.' })]);
+    // every entry, grouped by meal, expandable to nutrients + evidence
+    var log = el('section', { class: 'card' }, [el('h2', { text: 'What I ate' }), el('p', { class: 'sub', text: 'Tap an item for its nutrients and the sources behind its numbers.' })]);
     order.forEach(function (m) {
+      var mt = sum(meals[m]);
       log.appendChild(el('div', { class: 'meal' }, [
-        el('div', { class: 'meal-h' }, [el('span', { text: cap(m) }), el('span', { class: 'tnum', text: fmt(sum(meals[m])) + ' kcal' })])
+        el('div', { class: 'meal-h' }, [el('span', { text: cap(m) }), el('span', { class: 'tnum', text: fmt(mt) + ' kcal' + (total ? ' · ' + Math.round(mt / total * 100) + '%' : '') })])
       ].concat(meals[m].map(entryRow))));
     });
     out.push(log);
+    var cd = catCard(list, 'day'); if (cd) out.push(cd);
     return out;
   }
 
-  function tile(label, value, note) {
-    return el('div', { class: 'tile' }, [el('div', { class: 'l', text: label }), el('div', { class: 'v', text: value }), note ? el('div', { class: 'n', text: note }) : null]);
+  function stat(label, value, unit, note, meterPct) {
+    return el('div', { class: 'stat' }, [
+      el('div', { class: 'l', text: label }),
+      el('div', { class: 'v tnum' }, [value, unit ? el('small', { text: unit }) : null]),
+      meterPct != null ? el('div', { class: 'mini', 'aria-hidden': 'true' }, [el('span', { style: 'width:' + Math.min(100, meterPct) + '%' })]) : null,
+      note ? el('div', { class: 'n', text: note }) : null]);
   }
+  function proteinStat(list, nDays) {
+    var has = list.filter(function (e) { return e.protein != null; });
+    if (!has.length || !nDays) return null;
+    var per = sum(has, 'protein') / nDays, pg = DATA.proteinGoal, one = nDays === 1;
+    if (!pg) return stat(one ? 'Protein' : 'Avg protein', fmt(per), 'g', one ? '' : 'per logged day');
+    var note = one ? (per >= pg ? fmt(pg) + ' g target met' : fmt(pg - per) + ' g to ' + fmt(pg) + ' g') : 'per day · target ' + fmt(pg) + ' g';
+    return stat(one ? 'Protein' : 'Avg protein', fmt(per), 'g', note, per / pg * 100);
+  }
+  // Everything but protein (which has its own stat), as per-day figures when nDays > 1.
+  function nutrientList(list, nDays) {
+    var partial = false;
+    var rows = NUTRIENTS.filter(function (m) { return m[0] !== 'protein'; }).map(function (m) {
+      var has = list.filter(function (e) { return e[m[0]] != null; });
+      if (!has.length) return null;
+      if (has.length < list.length) partial = true;
+      return el('div', null, [el('dt', { text: m[1] }), el('dd', { class: 'tnum', text: fmtG(sum(has, m[0]) / nDays) })]);
+    }).filter(Boolean);
+    if (!rows.length) return [];
+    var fine = (nDays > 1 ? 'Nutrients are per logged day. ' : '') + (partial ? 'Not every item has every nutrient.' : '');
+    return [el('dl', { class: 'nutri' }, rows), fine ? el('p', { class: 'fine', text: fine }) : null];
+  }
+  function sourceList(sources) {
+    return el('ul', null, sources.map(function (s) {
+      return el('li', null, [el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.label }), s.detail ? el('span', { class: 'dim', text: ' — ' + s.detail }) : null]);
+    }));
+  }
+  function activityDetails(d) {
+    var a = DATA.activity[d];
+    if (!a) return null;
+    var bits = [];
+    if (a.steps != null) bits.push(fmt(a.steps) + ' steps');
+    var dist = distanceText(a); if (dist) bits.push(dist);
+    if (a.moveMin != null) bits.push(fmt(a.moveMin) + ' move min');
+    if (a.heartPts != null) bits.push(fmt(a.heartPts) + ' heart pts');
+    var head = a.source + (a.asOf ? ', as of ' + a.asOf : '') + '. Burned includes resting energy' +
+      (d === todayISO() ? ' and keeps rising until the day ends.' : '.');
+    return el('details', { class: 'more' }, [el('summary', { text: 'Activity details' }), el('div', { class: 'detail' }, [
+      el('p', { class: 'dim', style: 'margin:0', text: head }),
+      bits.length ? el('p', { style: 'margin:6px 0 0', text: bits.join(' · ') }) : null,
+      a.note ? el('p', { class: 'note', text: a.note }) : null,
+      a.sources.length ? sourceList(a.sources) : null])]);
+  }
+
   function distanceText(a) {
     function d2(n) { return (Math.round(n * 100) / 100).toLocaleString(); }
     if (a.distanceMi != null) return d2(a.distanceMi) + ' mi' + (a.distanceKm != null ? ' · ' + d2(a.distanceKm) + ' km' : '');
     return a.distanceKm != null ? d2(a.distanceKm) + ' km' : null;
   }
 
-  function activityCard(d, eaten) {
-    var a = DATA.activity[d];
-    if (!a) return null;
-    var tiles = [];
-    if (a.burned != null) {
-      tiles.push(tile('Burned', fmt(a.burned) + ' kcal', 'incl. resting energy'));
-      if (!CAT && DATA.byDay[d]) {
-        var net = eaten - a.burned;
-        tiles.push(tile('Eaten − burned', (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)) + ' kcal', net < 0 ? 'deficit so far' : 'surplus so far'));
-      }
+  function daySummaryStats(d, list, total) {
+    var a = DATA.activity[d], items = [];
+    if (a && a.burned != null) {
+      items.push(stat('Burned', fmt(a.burned), 'kcal', a.source));
+      if (!CAT && list.length) { var net = total - a.burned; items.push(stat('Eaten − burned', signed(net), 'kcal', net < 0 ? 'deficit' : 'surplus')); }
     }
-    if (a.steps != null) tiles.push(tile('Steps', fmt(a.steps)));
-    var dist = distanceText(a); if (dist) tiles.push(tile('Distance', dist));
-    if (a.moveMin != null) tiles.push(tile('Move minutes', fmt(a.moveMin)));
-    if (a.heartPts != null) tiles.push(tile('Heart points', fmt(a.heartPts)));
-    var sub = a.source + (a.asOf ? ', as of ' + a.asOf : '') +
-      (d === todayISO() ? '. Burned calories include resting energy and keep rising until the day ends.' : '.');
-    return el('section', { class: 'card' }, [
-      el('h2', { text: 'Activity' }), el('p', { class: 'sub', text: sub }),
-      el('div', { class: 'tiles', style: 'margin-top:0' }, tiles),
-      a.sources.length ? el('div', { class: 'detail', style: 'padding:12px 0 0' }, [
-        el('div', { class: 'ev-h', text: 'Evidence' }),
-        el('ul', null, a.sources.map(function (s) {
-          return el('li', null, [el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.label }), s.detail ? el('span', { class: 'dim', text: ' — ' + s.detail }) : null]);
-        }))]) : null,
-      a.note ? el('p', { class: 'dim', style: 'margin:8px 0 0;font-size:13px', text: a.note }) : null
-    ]);
-  }
-
-  function activityTiles(days) {
-    var acts = days.map(function (d) { return DATA.activity[d]; }).filter(Boolean);
-    var burn = acts.filter(function (a) { return a.burned != null; });
-    var steps = acts.filter(function (a) { return a.steps != null; });
-    var out = [];
-    if (burn.length) {
-      out.push(tile('Avg burned', fmt(sum(burn, 'burned') / burn.length) + ' kcal', burn.length + (burn.length === 1 ? ' day' : ' days') + ' with activity'));
-      var both = burn.filter(function (a) { return DATA.byDay[a.date]; });
-      if (!CAT && both.length) {
-        var net = both.reduce(function (t, a) { return t + dayTotal(a.date) - a.burned; }, 0) / both.length;
-        out.push(tile('Avg eaten − burned', (net > 0 ? '+' : net < 0 ? '−' : '') + fmt(Math.abs(net)) + ' kcal', 'per day with both'));
-      }
-    }
-    if (steps.length) out.push(tile('Avg steps', fmt(sum(steps, 'steps') / steps.length)));
-    return out;
+    var ps = proteinStat(list, 1); if (ps) items.push(ps);
+    if (a && a.steps != null) items.push(stat('Steps', fmt(a.steps)));
+    if (!items.length) return null;
+    return el('div', { class: 'stats' + (items.length === 4 ? ' four' : '') }, items);
   }
 
   function entryRow(e) {
     var known = NUTRIENTS.filter(function (k) { return e[k[0]] != null; });
     return el('details', { class: 'entry' }, [
       el('summary', null, [
+        el('span', { class: 'chev', 'aria-hidden': 'true', text: '›' }),
         el('span', { class: 'name' }, [e.food,
-          el('span', { class: 'chip', text: e.category === 'drink' ? 'Drink' : 'Food' }),
-          el('span', { class: 'chip', text: e.sources.length ? e.sources.length + (e.sources.length > 1 ? ' sources' : ' source') : 'estimate' }),
-          e.amount ? el('small', { text: e.amount }) : null]),
+          e.category === 'drink' ? el('span', { class: 'chip', text: 'Drink' }) : null,
+          el('small', { text: [e.amount, e.protein != null ? fmt1(e.protein) + ' g protein' : null].filter(Boolean).join(' · ') })]),
         el('span', { class: 'kcal tnum', text: fmt(e.calories) + ' kcal' })
       ]),
       el('div', { class: 'detail' }, [
@@ -565,11 +563,8 @@
           return el('div', null, [el('b', { class: 'tnum', text: fmtG(e[k[0]]) }), el('span', { text: k[1] })]);
         })) : null,
         el('div', { class: 'ev-h', text: 'Evidence' }),
-        e.sources.length
-          ? el('ul', null, e.sources.map(function (s) {
-              return el('li', null, [el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', text: s.label }), s.detail ? el('span', { class: 'dim', text: ' — ' + s.detail }) : null]);
-            }))
-          : el('p', { class: 'dim', style: 'margin:4px 0 0', text: 'No source recorded — this figure is an estimate.' }),
+        e.sources.length ? sourceList(e.sources)
+          : el('p', { class: 'dim', style: 'margin:4px 0 0', text: 'No source recorded: this figure is an estimate.' }),
         e.note ? el('p', { class: 'note', text: e.note }) : null
       ])
     ]);
@@ -589,13 +584,27 @@
           ? el('div', { class: 'status' }, [el('span', { class: 'ico', 'aria-hidden': 'true', text: '▲' }), fmt(avg - DATA.goal) + ' over the ' + fmt(DATA.goal) + ' goal on average'])
           : el('div', { class: 'status', text: fmt(DATA.goal - avg) + ' under the ' + fmt(DATA.goal) + ' goal on average' })) : null
       ]),
-      el('div', { class: 'tiles' }, [
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Total' }), el('div', { class: 'v', text: fmt(total) }), el('div', { class: 'n', text: 'kcal' })]),
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days logged' }), el('div', { class: 'v', text: logged.length + ' / ' + elapsed }), el('div', { class: 'n', text: 'of days so far' })]),
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Days over goal' }), el('div', { class: 'v', text: over })]),
-        el('div', { class: 'tile' }, [el('div', { class: 'l', text: 'Entries' }), el('div', { class: 'v', text: list.length })])
-      ].concat(activityTiles(days), macroTiles(list, logged.length)))
-    ]);
+      el('p', { class: 'summary-line', text: logged.length + ' of ' + elapsed + (elapsed === 1 ? ' day' : ' days') + ' logged · ' + over + ' over goal · ' + fmt(total) + ' kcal in total' }),
+      periodStats(days, list, logged.length)
+    ].concat(logged.length ? nutrientList(list, logged.length) : []));
+  }
+
+  function periodStats(days, list, nLogged) {
+    var acts = days.map(function (d) { return DATA.activity[d]; }).filter(Boolean);
+    var burn = acts.filter(function (a) { return a.burned != null; });
+    var steps = acts.filter(function (a) { return a.steps != null; });
+    var items = [];
+    if (burn.length) {
+      items.push(stat('Avg burned', fmt(sum(burn, 'burned') / burn.length), 'kcal', burn.length + (burn.length === 1 ? ' day' : ' days') + ' tracked'));
+      var both = burn.filter(function (a) { return DATA.byDay[a.date]; });
+      if (!CAT && both.length) {
+        var net = both.reduce(function (t, a) { return t + dayTotal(a.date) - a.burned; }, 0) / both.length;
+        items.push(stat('Avg net', signed(net), 'kcal', 'eaten − burned, per day'));
+      }
+    }
+    var ps = proteinStat(list, nLogged); if (ps) items.push(ps);
+    if (steps.length) items.push(stat('Avg steps', fmt(sum(steps, 'steps') / steps.length)));
+    return items.length ? el('div', { class: 'stats' + (items.length === 4 ? ' four' : '') }, items) : null;
   }
 
   function dayTable(days) {
@@ -604,18 +613,18 @@
     if (!rows.length) return el('p', { class: 'empty', style: 'padding:8px', text: 'Nothing logged in this period.' });
     var hasBurn = rows.some(function (d) { return burnedOn(d) != null; });
     return el('table', null, [
-      el('thead', null, [el('tr', null, [el('th', { text: 'Day' }), el('th', { class: 'r', text: 'kcal' }),
+      el('thead', null, [el('tr', null, [el('th', { text: 'Day' }), el('th', { class: 'r', text: 'Eaten' }),
         hasBurn ? el('th', { class: 'r', text: 'Burned' }) : null, hasBurn ? el('th', { class: 'r', text: 'Net' }) : null,
-        el('th', { class: 'r', text: 'Entries' }), el('th', { text: 'vs goal' })])]),
+        el('th', { class: 'r hide-sm', text: 'Items' }), el('th', { class: 'r', text: 'vs goal' })])]),
       el('tbody', null, rows.map(function (d) {
         var t = dayTotal(d), h = href('day', parseISO(d));
         return el('tr', { class: 'link', onclick: function () { location.hash = h; } }, [
-          el('td', null, [el('a', { href: h, text: fmtDate(parseISO(d), { weekday: 'short', month: 'short', day: 'numeric' }) + (d === today ? ' · today' : '') })]),
+          el('td', { style: 'white-space:nowrap' }, [el('a', { href: h, text: d === today ? 'Today' : fmtDate(parseISO(d), { weekday: 'short' }) + ' ' + parseISO(d).getDate() })]),
           el('td', { class: 'r tnum', text: fmt(t) }),
           hasBurn ? el('td', { class: 'r tnum', text: burnedOn(d) == null ? '—' : fmt(burnedOn(d)) }) : null,
           hasBurn ? el('td', { class: 'r tnum', text: burnedOn(d) == null ? '—' : signed(t - burnedOn(d)) }) : null,
-          el('td', { class: 'r tnum', text: DATA.byDay[d].length }),
-          el('td', null, [overTag(t) || el('span', { class: 'dim', text: fmt(DATA.goal - t) + ' under' })])
+          el('td', { class: 'r tnum hide-sm', text: DATA.byDay[d].length }),
+          el('td', { class: 'r tnum' }, [t > DATA.goal ? el('span', { class: 'over-tag', text: '+' + fmt(t - DATA.goal) }) : el('span', { class: 'dim', text: '−' + fmt(DATA.goal - t) })])
         ]);
       }))
     ]);
@@ -652,10 +661,10 @@
 
     var list = entriesIn(p.from, p.to);
     var out = [periodSummary(r, p, days),
-      el('section', { class: 'card' }, [el('h2', { text: hasBurn ? 'Calories eaten and burned per day' : 'Calories per day' }), el('p', { class: 'sub', text: 'Click a day to see everything eaten.' }), key, chart]),
+      el('section', { class: 'card' }, [el('h2', { text: hasBurn ? 'Eaten and burned per day' : 'Calories per day' }), el('p', { class: 'sub', text: 'Tap a day to open it.' }), key, chart]),
       el('section', { class: 'card' }, [el('h2', { text: 'Days' }), dayTable(days)])];
     if (list.length) out.push(el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the week' }), hbars(topFoods(list, 6), sum(list))]));
-    var cw = catCard(list, 'week'); if (cw) out.splice(1, 0, cw);
+    var cw = catCard(list, 'week'); if (cw) out.push(cw);
     return out;
   }
 
@@ -721,11 +730,11 @@
 
     var list = entriesIn(p.from, p.to);
     var out = [periodSummary(r, p, days),
-      el('section', { class: 'card' }, [el('h2', { text: 'Calendar' }), el('p', { class: 'sub', text: 'Shade shows calories eaten against the ' + fmt(g) + ' kcal goal; the number with a blue dot is calories burned. Click a day to open it.' }), cal, legend]),
-      el('section', { class: 'card' }, [el('h2', { text: 'Weeks' }), weekTable]),
-      el('section', { class: 'card' }, [el('h2', { text: 'Days' }), dayTable(days)])];
-    if (list.length) out.splice(2, 0, el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the month' }), hbars(topFoods(list, 8), sum(list))]));
-    var cm = catCard(list, 'month'); if (cm) out.splice(1, 0, cm);
+      el('section', { class: 'card' }, [el('h2', { text: 'Calendar' }), el('p', { class: 'sub', text: 'Shade: calories eaten against the ' + fmt(g) + ' kcal goal. Blue dot: calories burned. Tap a day to open it.' }), cal, legend]),
+      el('section', { class: 'card' }, [el('h2', { text: 'Weeks' }), weekTable])];
+    if (list.length) out.push(el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the month' }), hbars(topFoods(list, 8), sum(list))]));
+    var cm = catCard(list, 'month'); if (cm) out.push(cm);
+    out.push(el('section', { class: 'card' }, [el('details', { class: 'more', style: 'margin:0;border:0;padding:0' }, [el('summary', { text: 'Every day as a table' }), dayTable(days)])]));
     return out;
   }
 
