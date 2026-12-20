@@ -1008,6 +1008,44 @@
       "satFat": 0.1,
       "salt": 0.3,
       "note": "Estimate: a side of ~200 g boiled potatoes (~87 kcal/100 g). Mashed with butter and milk would be ~230 kcal; roasted in oil ~300."
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "lunch",
+      "category": "drink",
+      "food": "Lipton Ice Tea Peach",
+      "amount": "1 can (330 ml)",
+      "calories": 44,
+      "protein": 0,
+      "carbs": 10,
+      "sugar": 9.9,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.1,
+      "note": "From the can's label (per 330 ml can).",
+      "sources": [
+        {
+          "label": "Nutrition label (photo)",
+          "url": "data/evidence/2026-12-20-lipton-ice-tea-peach.jpg",
+          "detail": "Per 330 ml: 186 kJ / 44 kcal, fat 0 g, saturates 0 g, carbohydrate 10 g, sugars 9.9 g, protein 0 g, salt 0.10 g"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Lemon cake",
+      "amount": "1 slice (~80 g)",
+      "calories": 280,
+      "protein": 3.5,
+      "carbs": 42,
+      "sugar": 28,
+      "fiber": 0.6,
+      "fat": 11.5,
+      "satFat": 6.5,
+      "salt": 0.3,
+      "note": "Estimate: a typical slice of lemon (drizzle) cake, ~80 g at ~350 kcal/100 g. A thick slice with icing or a lemon curd layer could be 350-400 kcal."
     }
   ],
   "activity": [
