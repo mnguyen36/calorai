@@ -1046,6 +1046,34 @@
       "satFat": 6.5,
       "salt": 0.3,
       "note": "Estimate: a typical slice of lemon (drizzle) cake, ~80 g at ~350 kcal/100 g. A thick slice with icing or a lemon curd layer could be 350-400 kcal."
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "snack",
+      "category": "food",
+      "food": "Butterbeer Sharing Flight, half (Warner Bros. Studio Tour)",
+      "amount": "half of the flight (Butterbeer, Butterbeer ice cream, Butterbeer cupcake)",
+      "calories": 541,
+      "protein": 5,
+      "carbs": 75,
+      "sugar": 62,
+      "fiber": 0.5,
+      "fat": 21,
+      "satFat": 13,
+      "salt": 0.4,
+      "note": "Calories from the venue's menu (1081 kcal for the whole flight), halved for the half eaten. The menu gives only kcal: protein, carbs, sugar, fat and salt are estimates for a sweet soft drink, a toffee soft-serve and a frosted cupcake.",
+      "sources": [
+        {
+          "label": "Warner Bros. Studio Tour London: Butterbeer Bar menu",
+          "url": "https://www.wbstudiotour.co.uk/wp-content/uploads/2026/08/BUTTERBEER_BAR_DIGITAL_PORTRAIT.pdf",
+          "detail": "Butterbeer Sharing Flight (a Butterbeer, Butterbeer ice cream and a Butterbeer cupcake): 1081 kcal. Separately: Butterbeer 206 kcal, ice cream in sundae dish 345 kcal, cupcake 444 kcal"
+        },
+        {
+          "label": "Butterbeer flight (photo)",
+          "url": "data/evidence/2026-12-20-butterbeer-sharing-flight-half-warner-br.jpg",
+          "detail": "The flight: cupcake with cream swirl and caramel, soft-serve Butterbeer ice cream, Butterbeer drink with foam"
+        }
+      ]
     }
   ],
   "activity": [
