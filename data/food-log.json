@@ -882,6 +882,68 @@
           "detail": "Warm ham and melted cheese baguette, photographed 16:20"
         }
       ]
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Bossam (boiled pork)",
+      "amount": "1 plate, ~14 slices (~250 g)",
+      "calories": 725,
+      "protein": 45,
+      "carbs": 0,
+      "sugar": 0,
+      "fiber": 0,
+      "fat": 60,
+      "satFat": 21,
+      "salt": 2.5,
+      "note": "Estimate from the photo, eaten around midnight: boiled pork belly/shoulder ~290 kcal/100 g (leaner than raw belly as some fat renders out). Assumes you ate the whole plate; if it was shared, scale down.",
+      "sources": [
+        {
+          "label": "Dinner plate (photo)",
+          "url": "data/evidence/2026-12-19-bossam-boiled-pork.png",
+          "detail": "Bossam: sliced boiled pork, kimchi, dipping sauce, perilla and lettuce leaves, garlic, scallion salad"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Bossam sides: wraps, sauce, garlic, scallion salad",
+      "amount": "lettuce and perilla leaves, ~1 tbsp dipping sauce, garlic, scallions",
+      "calories": 50,
+      "protein": 2,
+      "carbs": 7,
+      "sugar": 3,
+      "fiber": 1.5,
+      "fat": 1.5,
+      "satFat": 0.2,
+      "salt": 1,
+      "note": "Estimate: the sauce (~30 kcal per tbsp) is most of it; the greens are nearly zero.",
+      "sources": [
+        {
+          "label": "Dinner plate (photo)",
+          "url": "data/evidence/2026-12-19-bossam-boiled-pork.png",
+          "detail": "Same plate as the bossam"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Kimchi",
+      "amount": "a little (~50 g)",
+      "calories": 15,
+      "protein": 0.6,
+      "carbs": 2,
+      "sugar": 1,
+      "fiber": 1,
+      "fat": 0.3,
+      "satFat": 0,
+      "salt": 0.9,
+      "note": "Estimate: napa cabbage kimchi ~30 kcal/100 g, high in salt."
     }
   ],
   "activity": [
@@ -934,6 +996,20 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-18-google-fit-activity-2.png",
           "detail": "Google Fit Energy expended, Fri Dec 18: 3,959 Cal"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2915,
+      "note": "Full day from Google Fit Energy expended (Sat Dec 19): 2,915 Cal. Walks: 08:33 4m45s 33 Cal; 11:48 lunch walk 23m53s 183 Cal; 13:14 22m47s 178 Cal; 14:07 31m31s 227 Cal. Steps not on this screen.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-19-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Sat Dec 19: 2,915 Cal"
         }
       ]
     }
