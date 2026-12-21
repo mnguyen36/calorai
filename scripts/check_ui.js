@@ -10,7 +10,7 @@
 //   1. CSS: a class styled on its own (a "global" rule) must not also be a part of
 //      another component (".colchart .bar"); the global rule's box styles leak in.
 //   2. Rendered pages at phone and desktop sizes, light and dark: no JS errors,
-//      no sideways scroll, chart bars stay in their day and never overlap,
+//      no sideways scroll, nothing sticking out of a card, chart bars stay in their day and never overlap,
 //      labels never collide, controls are big enough to tap.
 'use strict';
 const fs = require('fs');
@@ -78,6 +78,9 @@ const VIEWS = [
 ];
 const SIZES = [
   ['phone 360', { width: 360, height: 780 }],
+  // Fonts differ by phone and machine: this run spaces letters out by 4% to stand in
+  // for a wider font (CI's font was 4 px wider in a 5-column table than this machine's).
+  ['phone 360, wide font', { width: 360, height: 780 }, 'body { letter-spacing: 0.04em !important; }'],
   ['phone 390', { width: 390, height: 844 }],
   ['desktop', { width: 1100, height: 900 }],
 ];
@@ -121,6 +124,21 @@ function inspect() {
     }
     return c;
   };
+  // Cards: nothing sticks out sideways past a card's padding (a table or row too wide
+  // for a phone). It shows long before the page itself scrolls sideways.
+  document.querySelectorAll('.card').forEach(card => {
+    if (!vis(card)) return;
+    const c = card.getBoundingClientRect(), cs = getComputedStyle(card);
+    const inL = c.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), inR = c.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+    const over = [...card.querySelectorAll('*')].filter(vis).map(e => {
+      const r = e.getBoundingClientRect(), k = clipOf(e), l = Math.max(r.left, k.left), rt = Math.min(r.right, k.right);
+      return { e, over: Math.max(inL - l, rt - inR) };
+    }).filter(x => x.over > 1);
+    if (over.length) {
+      const worst = over.sort((a, b) => b.over - a.over)[0];
+      out.push(`${name(worst.e)} sticks out of its card by ${Math.round(worst.over)}px (card "${(card.querySelector('h2, h3, summary') || card).textContent.trim().slice(0, 30)}")`);
+    }
+  });
   // Labels: no two pieces of text overlap in the chrome and the charts.
   const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .cal, .stats, .meal-head, .hbars';
   const texts = [];
@@ -169,8 +187,9 @@ async function checkPages(base) {
   VIEWS[1][1] = '#/week/' + last; VIEWS[2][1] = '#/week/' + busiest; VIEWS[3][1] = '#/month/' + last.slice(0, 7);
   const browser = await chromium.launch();
   try {
-    for (const [sizeName, viewport] of SIZES) for (const scheme of ['light', 'dark']) {
+    for (const [sizeName, viewport, extraCss] of SIZES) for (const scheme of ['light', 'dark']) {
       const page = await browser.newPage({ viewport, colorScheme: scheme });
+      if (extraCss) await page.addInitScript(css => addEventListener('DOMContentLoaded', () => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }))), extraCss);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       for (const [viewName, hash] of VIEWS) {

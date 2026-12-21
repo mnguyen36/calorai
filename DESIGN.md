@@ -9,8 +9,8 @@ node scripts/check_ui.js     # exit 0 = pass, 1 = a list of what broke and where
 ```
 
 It serves the repo, opens the latest day, the latest week, the busiest week (the most days
-with both eaten and burned bars) and the latest month, at 360 px, 390 px and 1100 px wide,
-in light and dark mode. `--url URL` checks a page that is already served, and `--root DIR`
+with both eaten and burned bars) and the latest month, at 360 px (also with a wider font),
+390 px and 1100 px wide, in light and dark mode. `--url URL` checks a page that is already served, and `--root DIR`
 checks another copy of the site (for example an old `index.html` next to `data/`).
 CI runs the same check on every push that touches the page (`.github/workflows/ui-check.yml`).
 
@@ -53,13 +53,20 @@ overflows its box must show an ellipsis.
 ## 4. Phone first
 
 - Design at 360 px wide, then let wider screens add room. Nothing may make the page
-  scroll sideways.
+  scroll sideways, and nothing may stick out past a card's padding.
+- Leave slack for wider fonts: phones (and CI's Linux runner) draw the same text wider
+  than a Mac. Tables keep to 4 or 5 short columns on a phone, with tight cell padding,
+  and hide the least useful column (`.hide-sm`).
 - Every link and button in the header, period heading and filter chips is at least
   32 × 32 px to tap. Give a small text link vertical padding (with a negative margin, if
   the layout must not move).
 - The brand shows only its mark on a phone; the name comes back at wider sizes.
 
-**Checked:** no sideways scroll; tap targets ≥ 32 × 32.
+*Why:* the 5-column day table was 15 px wider than its card at 360 px. It only made
+the page scroll sideways with CI's slightly wider font, so it went unseen locally.
+
+**Checked:** no sideways scroll; nothing sticks out of a card; tap targets ≥ 32 × 32.
+The 360 px run is repeated with letters spaced 4% wider, which stands in for a wider font.
 
 ## 5. Light and dark mode both work
 
