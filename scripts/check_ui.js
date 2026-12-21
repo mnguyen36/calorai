@@ -78,9 +78,9 @@ const VIEWS = [
 ];
 const SIZES = [
   ['phone 360', { width: 360, height: 780 }],
-  // Fonts differ by phone and machine: this run spaces letters out by 4% to stand in
-  // for a wider font (CI's font was 4 px wider in a 5-column table than this machine's).
-  ['phone 360, wide font', { width: 360, height: 780 }, 'body { letter-spacing: 0.04em !important; }'],
+  // Fonts differ by phone and machine. This run draws everything in DejaVu Sans, a wide
+  // font that Linux machines and CI have, so a layout that only just fits fails here too.
+  ['phone 360, wide font', { width: 360, height: 780 }, 'body, body * { font-family: "DejaVu Sans", Verdana, sans-serif !important; }'],
   ['phone 390', { width: 390, height: 844 }],
   ['desktop', { width: 1100, height: 900 }],
 ];
@@ -106,9 +106,9 @@ function inspect() {
     out.push(`page scrolls sideways (${doc.scrollWidth}px wide in ${doc.clientWidth}px), widest: ${wide.join(', ')}`);
   }
   // Chart bars: inside their day's slot, inside the plot, never overlapping each other.
-  document.querySelectorAll('.colchart .slot').forEach((slot, i) => {
-    const s = slot.getBoundingClientRect(), bars = [...slot.querySelectorAll('.bar')].filter(vis).map(b => b.getBoundingClientRect());
-    bars.forEach(b => { if (b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1) out.push(`chart day ${i + 1}: a bar reaches outside its day (bar ${Math.round(b.left)}–${Math.round(b.right)}, day ${Math.round(s.left)}–${Math.round(s.right)})`); });
+  document.querySelectorAll('.colchart .slot, .balance .day').forEach((slot, i) => {
+    const s = slot.getBoundingClientRect(), bars = [...slot.querySelectorAll('.bar, .nb')].filter(vis).map(b => b.getBoundingClientRect());
+    bars.forEach(b => { if (b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1) out.push(`chart day ${i + 1}: a bar reaches outside its day (bar ${Math.round(b.left)}–${Math.round(b.right)}, day ${Math.round(s.left)}–${Math.round(s.right)})`); });
     for (let a = 0; a < bars.length; a++) for (let b = a + 1; b < bars.length; b++)
       if (Math.min(bars[a].right, bars[b].right) - Math.max(bars[a].left, bars[b].left) > 0.5) out.push(`chart day ${i + 1}: two bars overlap and hide each other`);
   });
@@ -140,7 +140,7 @@ function inspect() {
     }
   });
   // Labels: no two pieces of text overlap in the chrome and the charts.
-  const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .cal, .stats, .meal-head, .hbars';
+  const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .balance, .balance-head, .cal, .stats, .meal-head, .hbars';
   const texts = [];
   document.querySelectorAll(AREAS).forEach(area => {
     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);

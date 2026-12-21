@@ -27,7 +27,20 @@ looked clunky. **Checked:** a class with a global rule that sets layout (positio
 padding, size, display, flex/grid, border, background…) must not also be a part of
 another component's selector.
 
-## 2. Chart marks stay in their slot and never overlap
+## 2. Pick the chart for the question
+
+- **Eaten vs burned** answers "did I burn more than I ate?", so the energy balance chart
+  draws one bar a day from a zero line. A deficit hangs below it in blue, a surplus
+  stands above it in orange, and the value is on each bar. A total for the period
+  ("−3,722 kcal, ≈ 1.1 lb lost") sits over the chart. Two bars side by side would make
+  you subtract heights in your head.
+- **Eaten vs goal** is one series against a dashed goal line.
+- Only days with both numbers get a balance bar. Today is faded and left out of the
+  total until the day is over.
+- The two balance colors passed the dataviz palette check (colorblind separation and
+  contrast) in light and dark mode. The legend names only the kinds that appear.
+
+## 3. Chart marks stay in their slot and never overlap
 
 - Each day's bars sit side by side inside that day's column, with a gap of 2 to 3 px between them.
 - Bars stand on one baseline. They are thin, at most 20 px wide on a phone, with rounded tops.
@@ -38,7 +51,7 @@ another component's selector.
 
 **Checked:** each bar inside its day; no two bars overlap.
 
-## 3. Text never collides and is never cut off unexpectedly
+## 4. Text never collides and is never cut off unexpectedly
 
 - Labels that can grow (food names, dates, numbers) either wrap or end in an ellipsis.
   They never run under other text.
@@ -50,12 +63,12 @@ another component's selector.
 chart legend, charts, calendar, stats, meal headings and contributor bars. Text that
 overflows its box must show an ellipsis.
 
-## 4. Phone first
+## 5. Phone first
 
 - Design at 360 px wide, then let wider screens add room. Nothing may make the page
   scroll sideways, and nothing may stick out past a card's padding.
-- Leave slack for wider fonts: phones (and CI's Linux runner) draw the same text wider
-  than a Mac. Tables keep to 4 or 5 short columns on a phone, with tight cell padding,
+- Leave slack for wider fonts: phones and machines draw the same text at different
+  widths (CI's runner drew the day table 4 px too wide for a 360 px phone). Tables keep to 4 or 5 short columns on a phone, with tight cell padding,
   and hide the least useful column (`.hide-sm`).
 - Every link and button in the header, period heading and filter chips is at least
   32 × 32 px to tap. Give a small text link vertical padding (with a negative margin, if
@@ -66,16 +79,16 @@ overflows its box must show an ellipsis.
 the page scroll sideways with CI's slightly wider font, so it went unseen locally.
 
 **Checked:** no sideways scroll; nothing sticks out of a card; tap targets ≥ 32 × 32.
-The 360 px run is repeated with letters spaced 4% wider, which stands in for a wider font.
+The 360 px run is repeated in DejaVu Sans, a wide font that this machine and CI both have.
 
-## 5. Light and dark mode both work
+## 6. Light and dark mode both work
 
 Colors come from the CSS variables (`--ink`, `--ink-2`, `--eat`, `--burn`, …), which
 have a light and a dark value. Don't hard-code a color that only works on one ground.
 
 **Checked:** every view in both modes, with no script errors.
 
-## 6. Look at it
+## 7. Look at it
 
 The check catches geometry. It can't tell whether a page reads well. After a visual
 change, take a phone-sized screenshot (390 px wide) of the views you touched, in both
