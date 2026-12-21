@@ -13,7 +13,7 @@
       --ink: #16191d; --ink-2: #626b78; --grid: #e7e7e7; --axis: #c2c2c2;
       --accent: #2e9e6b; --accent-soft: rgba(46,158,107,.12);
       --warning: #fbb315; --link: #1d7a4f;
-      --eat: #2e9e6b; --burn: #257de0; --gain: #e0701f;
+      --eat: #2e9e6b; --burn: #257de0; --burn-soft: #d6e6fa; --gain: #e0701f;
       /* sequential green, light -> dark = less -> more */
       --seq-1: #d3efdf; --seq-2: #a3dbbd; --seq-3: #6cc296; --seq-4: #36a370; --seq-5: #1d7a4f;
       --seq-ink-1: #16191d; --seq-ink-2: #16191d; --seq-ink-3: #16191d; --seq-ink-4: #fff; --seq-ink-5: #fff;
@@ -27,7 +27,7 @@
         --ink: #e8ecf1; --ink-2: #9099a6; --grid: #2a313a; --axis: #474747;
         --accent: #45c98c; --accent-soft: rgba(69,201,140,.15);
         --link: #6fd6a3;
-        --eat: #2fb07a; --burn: #338ced; --gain: #e47d33;
+        --eat: #2fb07a; --burn: #338ced; --burn-soft: #1f3550; --gain: #e47d33;
         /* dark: less recedes into the surface, more gets brighter */
         --seq-1: #1d3a2c; --seq-2: #20573d; --seq-3: #26784f; --seq-4: #2f9d66; --seq-5: #45c98c;
         --seq-ink-1: #fff; --seq-ink-2: #fff; --seq-ink-3: #fff; --seq-ink-4: #fff; --seq-ink-5: #0b0b0b;
@@ -132,24 +132,28 @@
     .colchart .slot.none .bar { background: transparent; }
     .colchart .xl { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, 1fr); font-size: 12px; color: var(--ink-2); text-align: center; }
     .colchart .xl .today { color: var(--ink); font-weight: 650; }
-    /* Energy balance: one bar a day from a zero line, down = deficit, up = surplus */
-    .balance-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 10px; }
-    .balance-head .big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
-    .balance-head .what { font-size: 13px; color: var(--ink-2); }
-    .balance { position: relative; height: 190px; margin-top: 6px; }
-    .balance .plot { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; display: grid; }
-    .balance .day { position: relative; display: block; border-radius: 6px; }
-    .balance .day:hover, .balance .day:focus-visible { background: var(--accent-soft); outline: none; }
-    .balance .zero { position: absolute; left: 0; right: 0; border-top: 1px solid var(--axis); pointer-events: none; }
-    .balance .nb { position: absolute; left: 50%; transform: translateX(-50%); width: 62%; max-width: 22px; min-height: 2px; }
-    .balance .nb.loss { background: var(--burn); border-radius: 0 0 4px 4px; }
-    .balance .nb.gain { background: var(--gain); border-radius: 4px 4px 0 0; }
-    .balance .nb.part { opacity: .45; }
-    .balance .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 14px; color: var(--ink-2); white-space: nowrap; }
-    .balance .xl { position: absolute; bottom: 0; left: 0; right: 0; display: grid; font-size: 12px; color: var(--ink-2); text-align: center; }
-    .balance .xl span { white-space: nowrap; }
-    .balance .xl .today { color: var(--ink); font-weight: 650; }
-    .balance .side { position: absolute; left: 0; font-size: 11px; color: var(--ink-2); pointer-events: none; }
+    /* Eaten vs burned (week): burned is a pale column with a blue top, eaten a bar inside it */
+    .colchart .bud { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 72%; max-width: 32px; background: var(--burn-soft); border-top: 2px solid var(--burn); border-radius: 4px 4px 0 0; }
+    .colchart .bud.part { border-top-style: dashed; }
+    .colchart.vs .bar { position: relative; z-index: 1; width: 36%; max-width: 14px; }
+    .colchart.vs .bar.flat { border-radius: 0; }
+    .colchart .over { position: absolute; z-index: 1; left: 50%; transform: translateX(-50%); width: 36%; max-width: 14px; background: var(--gain); border-radius: 4px 4px 0 0; }
+    .colchart .val { position: absolute; left: 0; right: 0; text-align: center; font-size: 11px; line-height: 14px; color: var(--ink-2); white-space: nowrap; }
+    .chart-key .bud-key { background: var(--burn-soft); box-shadow: inset 0 2px 0 var(--burn); border-radius: 2px; }
+    .total-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 10px; }
+    .total-head .big { font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+    .total-head .what { font-size: 13px; color: var(--ink-2); }
+    /* Running totals (month): eaten and burned added up day by day; the gap is the deficit */
+    .run { position: relative; height: 200px; margin-top: 6px; }
+    .run .plot { position: absolute; left: 0; right: 0; top: 18px; bottom: 26px; border-bottom: 1px solid var(--axis); }
+    .run svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .run .pt { position: absolute; width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
+    .run .hit { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+    .run .hit:hover, .run .hit:focus-visible { background: var(--accent-soft); outline: none; }
+    .run .lab { position: absolute; font-size: 11px; line-height: 14px; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+    .run .lab.gap { color: var(--ink); font-weight: 650; }
+    .run .xl { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: 12px; color: var(--ink-2); }
+    .run .xl span { position: absolute; white-space: nowrap; }
     .refline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--ink-2); opacity: .8; pointer-events: none; z-index: 1; }
     .chart-key .goal-key { display: inline-block; width: 14px; border-top: 1.5px dashed var(--ink-2); vertical-align: 3px; margin-right: 5px; }
 
@@ -690,88 +694,114 @@
     ]);
   }
 
-  // Eaten minus burned, a bar a day from zero: below the line is a deficit (burned more
-  // than eaten), above it a surplus. Only days with both numbers get a bar. Today is
-  // drawn faded and left out of the total, since its day isn't over.
-  function balanceCard(days, scope) {
+  // Eaten minus burned over the days that have both, leaving out today (its day isn't over).
+  function netTotal(days) {
+    var today = todayISO(), full = days.filter(function (d) { return d !== today && dayTotal(d) != null && burnedOn(d) != null; });
+    return { days: full, net: full.reduce(function (t, d) { return t + dayTotal(d) - burnedOn(d); }, 0) };
+  }
+  function totalHead(t) {
+    if (!t.days.length) return null;
+    return el('div', { class: 'total-head' }, [
+      el('span', { class: 'big tnum', text: signed(Math.round(t.net)) + ' kcal' }),
+      el('span', { class: 'what', text: (t.net <= 0 ? 'deficit' : 'surplus') + ' over ' + t.days.length + (t.days.length === 1 ? ' day' : ' days') +
+        ' · ≈ ' + (Math.abs(t.net) / 3500).toFixed(1) + ' lb ' + (t.net <= 0 ? 'lost' : 'gained') })]);
+  }
+
+  // Month: eaten and burned added up day by day, as two lines from the first full day.
+  // The shaded gap between them is the deficit so far; its size is labelled at the end.
+  function runningCard(days) {
     if (CAT) return null;
-    var today = todayISO(), week = days.length <= 7;
-    var nets = days.map(function (d) { var b = burnedOn(d), v = dayTotal(d); return b == null || v == null ? null : v - b; });
-    if (!nets.some(function (n) { return n != null; })) return null;
-    var full = days.filter(function (d, i) { return nets[i] != null && d !== today; });
-    var total = full.reduce(function (t, d) { return t + nets[days.indexOf(d)]; }, 0);
-    var up = Math.max(0, Math.max.apply(null, nets.map(function (n) { return n || 0; })));
-    var down = Math.max(0, -Math.min.apply(null, nets.map(function (n) { return n || 0; })));
-    var span = (up + down) || 1;
-    // Room for the value labels above and below the bars (week only).
-    var pad = week ? 16 : 4, zeroAt = down / span; // share of the bar area below zero
-    var cols = 'grid-template-columns: repeat(' + days.length + ', 1fr)';
-    var area = el('div', { class: 'plot', style: cols + ';top:' + pad + 'px;bottom:' + (24 + pad) + 'px' });
-    var zeroCss = 'bottom:' + (zeroAt * 100) + '%';
-    days.forEach(function (d, i) {
-      var n = nets[i], label = fmtDate(parseISO(d), { weekday: 'long', month: 'short', day: 'numeric' }), part = d === today;
-      var kids = [];
-      if (n != null) {
-        var h = Math.abs(n) / span * 100;
-        kids.push(el('div', { class: 'nb ' + (n < 0 ? 'loss' : 'gain') + (part ? ' part' : ''),
-          style: n < 0 ? 'top:' + ((1 - zeroAt) * 100) + '%;height:' + h + '%' : 'bottom:' + (zeroAt * 100) + '%;height:' + h + '%' }));
-        if (week) kids.push(el('span', { class: 'val tnum', text: signed(Math.round(n)),
-          style: n < 0 ? 'top:calc(' + ((1 - zeroAt) * 100 + h) + '% + 2px)' : 'bottom:calc(' + (zeroAt * 100 + h) + '% + 2px)' }));
-      }
-      var a = el('a', { class: 'day', href: href('day', parseISO(d)), 'aria-label': label + ': ' + (n == null ? 'no balance (needs eaten and burned)' :
-        (n < 0 ? fmt(-n) + ' kcal deficit' : fmt(n) + ' kcal surplus') + (part ? ', so far' : '')) }, kids);
-      bindTip(a, n == null ? ['—', label, dayTotal(d) == null ? 'Nothing logged' : 'No burned calories recorded'] :
-        [(n < 0 ? fmt(-n) + ' kcal deficit' : fmt(n) + ' kcal surplus'), label, fmt(dayTotal(d)) + ' eaten − ' + fmt(burnedOn(d)) + ' burned'].concat(part ? ['Today so far'] : []));
-      area.appendChild(a);
+    var t = netTotal(days); if (t.days.length < 2) return null;
+    // Evenly spaced over the days that have both numbers (a calendar axis would squeeze
+    // a few tracked days into one corner of the month).
+    // The right 21% is kept free for the gap's label, beside the line ends.
+    var n = t.days.length, SPAN = 76, xOf = function (d) { return 3 + t.days.indexOf(d) / (n - 1) * SPAN; };
+    var ce = 0, cb = 0, pts = t.days.map(function (d) { ce += dayTotal(d); cb += burnedOn(d); return { d: d, x: xOf(d), e: ce, b: cb }; });
+    var max = Math.max(ce, cb) * 1.1, yOf = function (v) { return v / max * 100; }; // % from the bottom
+    var line = function (k) { return pts.map(function (p) { return p.x.toFixed(2) + ',' + (100 - yOf(p[k])).toFixed(2); }).join(' '); };
+    var shade = line('b') + ' ' + pts.slice().reverse().map(function (p) { return p.x.toFixed(2) + ',' + (100 - yOf(p.e)).toFixed(2); }).join(' ');
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<polygon points="' + shade + '" fill="' + (t.net <= 0 ? 'var(--burn)' : 'var(--gain)') + '" opacity=".14"/>' +
+      '<polyline points="' + line('b') + '" fill="none" stroke="var(--burn)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' +
+      '<polyline points="' + line('e') + '" fill="none" stroke="var(--eat)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+    var plot = el('div', { class: 'plot' }, [svg]);
+    var run = 0;
+    pts.forEach(function (p) {
+      plot.appendChild(el('div', { class: 'pt', style: 'left:' + p.x + '%;bottom:' + yOf(p.b) + '%;background:var(--burn)' }));
+      plot.appendChild(el('div', { class: 'pt', style: 'left:' + p.x + '%;bottom:' + yOf(p.e) + '%;background:var(--eat)' }));
+      var day = dayTotal(p.d) - burnedOn(p.d), label = fmtDate(parseISO(p.d), { weekday: 'long', month: 'short', day: 'numeric' }); run += day;
+      var w = SPAN / (n - 1);
+      var hit = el('a', { class: 'hit', href: href('day', parseISO(p.d)), style: 'left:' + Math.max(0, p.x - w / 2) + '%;width:' + Math.min(w, p.x + w / 2, 100 - p.x + w / 2) + '%',
+        'aria-label': label + ': ' + fmt(dayTotal(p.d)) + ' eaten, ' + fmt(burnedOn(p.d)) + ' burned, ' + signed(day) + ' that day, ' + signed(run) + ' so far' });
+      bindTip(hit, [signed(run) + ' kcal so far', label, fmt(dayTotal(p.d)) + ' eaten − ' + fmt(burnedOn(p.d)) + ' burned = ' + signed(day) + ' that day']);
+      plot.appendChild(hit);
     });
-    area.appendChild(el('div', { class: 'zero', style: zeroCss, 'aria-hidden': 'true' }));
-    var xl = el('div', { class: 'xl', style: cols }, days.map(function (d, i) {
-      var dt = parseISO(d), show = week || dt.getDate() === 1 || (i % 7 === 0 && days.length - i > 3);
-      return el('span', { class: d === today ? 'today' : '', text: !show ? '' : week ? fmtDate(dt, { weekday: 'short' }) + ' ' + dt.getDate() : fmtDate(dt, { month: 'short', day: 'numeric' }) });
-    }));
-    var lb = total / 3500, nFull = full.length;
-    var head = el('div', { class: 'balance-head' }, nFull ? [
-      el('span', { class: 'big tnum', text: signed(Math.round(total)) + ' kcal' }),
-      el('span', { class: 'what', text: (total <= 0 ? 'deficit' : 'surplus') + ' over ' + nFull + (nFull === 1 ? ' day' : ' days') + ' · ≈ ' + Math.abs(lb).toFixed(1) + ' lb ' + (total <= 0 ? 'lost' : 'gained') })
-    ] : [el('span', { class: 'what', text: 'Today so far. The total starts once a full day has both numbers.' })]);
+    // The gap's size, in the free margin right of the line ends, halfway between them.
+    var last = pts[pts.length - 1];
+    plot.appendChild(el('span', { class: 'lab gap tnum', style: 'left:calc(' + last.x + '% + 8px);bottom:calc(' + (yOf(last.b) + yOf(last.e)) / 2 + '% - 7px)', text: signed(Math.round(t.net)) }));
+    // Dates under the points: all of them up to 6, else every k-th and the last, never crowding.
+    var xl = el('div', { class: 'xl' }), k = Math.ceil(n / 5);
+    t.days.forEach(function (d, i) {
+      if (!(i === n - 1 || (i % k === 0 && n - 1 - i >= k / 2))) return;
+      var pos = i === 0 ? 'left:0' : 'left:' + xOf(d) + '%;transform:translateX(-50%)';
+      var dt = parseISO(d);
+      xl.appendChild(el('span', { style: pos, text: n <= 6 ? fmtDate(dt, { weekday: 'short' }) + ' ' + dt.getDate() : fmtDate(dt, { month: 'short', day: 'numeric' }) }));
+    });
     var key = el('div', { class: 'chart-key' }, [
-      down ? el('span', null, [el('i', { style: 'background:var(--burn)' }), 'Deficit (burned more)']) : null,
-      up ? el('span', null, [el('i', { style: 'background:var(--gain)' }), 'Surplus (ate more)']) : null]);
-    var note = 'Eaten minus burned, for days with both. ' + (full.length < nets.filter(function (n) { return n != null; }).length ? 'Today is faded and not in the total yet. ' : '') + 'Pounds use the rough 3,500 kcal per lb rule.';
-    return el('section', { class: 'card' }, [el('h2', { text: 'Energy balance' }), el('p', { class: 'sub', text: note }), head, key,
-      el('div', { class: 'balance', role: 'group', 'aria-label': 'Eaten minus burned per day this ' + scope }, [area, xl])]);
+      el('span', { class: 'tnum' }, [el('i', { style: 'background:var(--eat)' }), 'Eaten ' + fmt(last.e)]),
+      el('span', { class: 'tnum' }, [el('i', { style: 'background:var(--burn)' }), 'Burned ' + fmt(last.b)]),
+      el('span', null, [el('i', { style: 'background:' + (t.net <= 0 ? 'var(--burn)' : 'var(--gain)') + ';opacity:.3' }), t.net <= 0 ? 'Deficit' : 'Surplus'])]);
+    return el('section', { class: 'card' }, [el('h2', { text: 'Eaten vs burned, added up' }),
+      el('p', { class: 'sub', text: 'Running totals over the days that have both numbers' + (t.days.length < days.filter(function (d) { return dayTotal(d) != null && burnedOn(d) != null; }).length ? ' (today counts once it\'s over)' : '') + '. Pounds use the rough 3,500 kcal per lb rule.' }),
+      totalHead(t), key, el('div', { class: 'run', role: 'group', 'aria-label': 'Running totals of calories eaten and burned this month' }, [plot, xl])]);
   }
 
   function renderWeek(r) {
     var p = period(r), today = todayISO(), days = [];
     for (var i = 0; i < 7; i++) days.push(iso(addDays(p.start, i)));
-    var vals = days.map(dayTotal);
-    var max = Math.max.apply(null, vals.map(function (v) { return v || 0; }).concat([DATA.goal])) * 1.08;
+    var vals = days.map(dayTotal), burns = CAT ? days.map(function () { return null; }) : days.map(burnedOn);
+    var vs = burns.some(function (b) { return b != null; });
+    var max = Math.max.apply(null, vals.concat(burns).map(function (v) { return v || 0; }).concat([DATA.goal])) * 1.08;
+    var pct = function (v) { return v / max * 100; };
 
     var plot = el('div', { class: 'plot' });
     days.forEach(function (d, i) {
-      var v = vals[i], b = burnedOn(d), h = v == null ? 0 : Math.max(2, v / max * 100);
+      var v = vals[i], b = burns[i], h = v == null ? 0 : Math.max(2, pct(v)), part = d === today;
+      var kids = [];
+      if (b != null) kids.push(el('div', { class: 'bud' + (part ? ' part' : ''), style: 'height:' + pct(b) + '%' }));
+      if (v != null && b != null && v > b) {
+        kids.push(el('div', { class: 'bar flat', style: 'height:' + pct(b) + '%' }));
+        kids.push(el('div', { class: 'over', style: 'bottom:calc(' + pct(b) + '% + 2px);height:calc(' + (pct(v) - pct(b)) + '% - 2px)' }));
+      } else kids.push(el('div', { class: 'bar', style: 'height:' + h + '%' }));
+      if (v != null && b != null) kids.push(el('span', { class: 'val tnum', style: 'bottom:calc(' + pct(Math.max(v, b)) + '% + 3px)', text: signed(Math.round(v - b)) }));
       var label = fmtDate(parseISO(d), { weekday: 'long', month: 'short', day: 'numeric' });
       var slot = el('a', { class: 'slot' + (v == null ? ' none' : ''), href: href('day', parseISO(d)),
         'aria-label': label + ': ' + (v == null ? 'nothing logged' : fmt(v) + ' kcal eaten') + (b == null ? '' : ', ' + fmt(b) + ' kcal burned') },
-        [el('div', { class: 'bar', style: 'height:' + h + '%' })]);
+        kids);
       bindTip(slot, (v == null ? ['—', label, 'Nothing logged'] : [fmt(v) + ' kcal eaten', label,
         (v > DATA.goal ? '▲ ' + fmt(v - DATA.goal) + ' over goal' : fmt(DATA.goal - v) + ' under goal')])
-        .concat(burnLines(d, v), v == null ? [] : [DATA.byDay[d].length + ' entries · click to open']));
+        .concat(burnLines(d, v), v != null && b != null ? [signed(v - b) + ' kcal net (eaten − burned)' + (part ? ', so far' : '')] : [], v == null ? [] : [DATA.byDay[d].length + ' entries · click to open']));
       plot.appendChild(slot);
     });
     plot.appendChild(el('div', { class: 'refline', style: 'bottom:' + (DATA.goal / max * 100) + '%', 'aria-hidden': 'true' }));
+    var anyOver = days.some(function (d, i) { return vals[i] != null && burns[i] != null && vals[i] > burns[i]; });
     var key = el('div', { class: 'chart-key' }, [
+      vs ? el('span', null, [el('i', { style: 'background:var(--eat)' }), 'Eaten']) : null,
+      vs ? el('span', null, [el('i', { class: 'bud-key' }), 'Burned']) : null,
+      anyOver ? el('span', null, [el('i', { style: 'background:var(--gain)' }), 'Ate more than burned']) : null,
       el('span', null, [el('span', { class: 'goal-key', 'aria-hidden': 'true' }), 'Goal ' + fmt(DATA.goal)])]);
-    var chart = el('div', { class: 'colchart', role: 'group', 'aria-label': 'Calories per day this week' }, [
+    var chart = el('div', { class: 'colchart' + (vs ? ' vs' : ''), role: 'group', 'aria-label': vs ? 'Calories eaten and burned per day this week' : 'Calories per day this week' }, [
       plot,
       el('div', { class: 'xl' }, days.map(function (d) { return el('span', { class: d === today ? 'today' : '', text: fmtDate(parseISO(d), { weekday: 'short' }) + ' ' + parseISO(d).getDate() }); }))
     ]);
 
     var list = entriesIn(p.from, p.to);
     var out = [periodSummary(r, p, days),
-      balanceCard(days, 'week'),
-      el('section', { class: 'card' }, [el('h2', { text: 'Eaten per day' }), el('p', { class: 'sub', text: 'Tap a day to open it.' }), key, chart]),
+      el('section', { class: 'card' }, vs ? [el('h2', { text: 'Eaten vs burned' }),
+        el('p', { class: 'sub', text: 'Pale column: burned. Bar inside: eaten. The empty room is the deficit, with the net on top. Tap a day to open it.' }),
+        totalHead(netTotal(days)), key, chart]
+        : [el('h2', { text: 'Eaten per day' }), el('p', { class: 'sub', text: 'Tap a day to open it.' }), key, chart]),
       el('section', { class: 'card' }, [el('h2', { text: 'Days' }), dayTable(days)])].filter(Boolean);
     if (list.length) out.push(el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the week' }), hbars(topFoods(list, 6), sum(list))]));
     var cw = catCard(list, 'week'); if (cw) out.push(cw);
@@ -840,7 +870,7 @@
 
     var list = entriesIn(p.from, p.to);
     var out = [periodSummary(r, p, days),
-      balanceCard(days, 'month'),
+      runningCard(days),
       el('section', { class: 'card' }, [el('h2', { text: 'Calendar' }), el('p', { class: 'sub', text: 'Shade: calories eaten against the ' + fmt(g) + ' kcal goal. Blue dot: calories burned. Tap a day to open it.' }), cal, legend]),
       el('section', { class: 'card' }, [el('h2', { text: 'Weeks' }), weekTable])].filter(Boolean);
     if (list.length) out.push(el('section', { class: 'card' }, [el('h2', { text: 'Biggest contributors' }), el('p', { class: 'sub', text: 'kcal and share of the month' }), hbars(topFoods(list, 8), sum(list))]));

@@ -106,11 +106,13 @@ function inspect() {
     out.push(`page scrolls sideways (${doc.scrollWidth}px wide in ${doc.clientWidth}px), widest: ${wide.join(', ')}`);
   }
   // Chart bars: inside their day's slot, inside the plot, never overlapping each other.
-  document.querySelectorAll('.colchart .slot, .balance .day').forEach((slot, i) => {
-    const s = slot.getBoundingClientRect(), bars = [...slot.querySelectorAll('.bar, .nb')].filter(vis).map(b => b.getBoundingClientRect());
+  // (The pale "burned" column behind the bars is a backdrop, not a bar.)
+  document.querySelectorAll('.colchart .slot').forEach((slot, i) => {
+    const s = slot.getBoundingClientRect(), bars = [...slot.querySelectorAll('.bar, .over')].filter(vis).map(b => b.getBoundingClientRect());
     bars.forEach(b => { if (b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1) out.push(`chart day ${i + 1}: a bar reaches outside its day (bar ${Math.round(b.left)}–${Math.round(b.right)}, day ${Math.round(s.left)}–${Math.round(s.right)})`); });
     for (let a = 0; a < bars.length; a++) for (let b = a + 1; b < bars.length; b++)
-      if (Math.min(bars[a].right, bars[b].right) - Math.max(bars[a].left, bars[b].left) > 0.5) out.push(`chart day ${i + 1}: two bars overlap and hide each other`);
+      if (Math.min(bars[a].right, bars[b].right) - Math.max(bars[a].left, bars[b].left) > 0.5 &&
+          Math.min(bars[a].bottom, bars[b].bottom) - Math.max(bars[a].top, bars[b].top) > 0.5) out.push(`chart day ${i + 1}: two bars overlap and hide each other`);
   });
   // The part of an element that can show: its box, cut by every ancestor that clips (overflow other than visible).
   const clipOf = el => {
@@ -140,7 +142,7 @@ function inspect() {
     }
   });
   // Labels: no two pieces of text overlap in the chrome and the charts.
-  const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .balance, .balance-head, .cal, .stats, .meal-head, .hbars';
+  const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .run, .total-head, .cal, .stats, .meal-head, .hbars';
   const texts = [];
   document.querySelectorAll(AREAS).forEach(area => {
     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);

@@ -29,16 +29,26 @@ another component's selector.
 
 ## 2. Pick the chart for the question
 
-- **Eaten vs burned** answers "did I burn more than I ate?", so the energy balance chart
-  draws one bar a day from a zero line. A deficit hangs below it in blue, a surplus
-  stands above it in orange, and the value is on each bar. A total for the period
-  ("−3,722 kcal, ≈ 1.1 lb lost") sits over the chart. Two bars side by side would make
-  you subtract heights in your head.
-- **Eaten vs goal** is one series against a dashed goal line.
-- Only days with both numbers get a balance bar. Today is faded and left out of the
-  total until the day is over.
-- The two balance colors passed the dataviz palette check (colorblind separation and
-  contrast) in light and dark mode. The legend names only the kinds that appear.
+- **Eaten vs burned, per day (week):** a bullet chart. Burned is a pale column with a blue
+  top edge (the day's budget), and eaten is a solid bar inside it. The empty room above
+  the bar is the deficit, and the net ("−594") sits on top. A day where you ate more than
+  you burned shows the extra as an orange segment above the column. The goal line and
+  the period's total ("−3,722 kcal, ≈ 1.1 lb lost") stay in the same card, so one chart
+  answers "how much did I eat, burn, and net?".
+- **Eaten vs burned, over time (month):** running totals as two lines, eaten and burned
+  added up day by day. The shaded gap between them is the deficit so far, labeled in a
+  free margin beside the line ends. The points are spaced evenly over the days that have
+  both numbers; a calendar axis squeezed a few tracked days into one corner. The totals
+  go in the legend, not on the lines, where the lines run through them.
+- Tried and dropped: net bars from a zero line (no amounts, and all-deficit weeks hang
+  upside down), a dumbbell of two dots a day (no zero line, so big and small days look
+  alike), and two bars side by side (you subtract heights in your head).
+- **Eaten vs goal** with no burned data is one series against a dashed goal line.
+- Only days with both numbers count toward a net. Today is left out of totals until the
+  day is over, and its burned column is drawn with a dashed top.
+- Blue (burned/deficit) and orange (surplus) passed the dataviz palette check
+  (colorblind separation and contrast) in light and dark mode. The legend names only the
+  kinds that appear.
 
 ## 3. Chart marks stay in their slot and never overlap
 
