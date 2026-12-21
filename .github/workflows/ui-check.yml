@@ -1,0 +1,31 @@
+name: UI check
+
+# Runs the design rules in DESIGN.md against the food diary whenever the page or the
+# check changes. It is separate from the deploy, so food logs still deploy on their own.
+on:
+  push:
+    paths:
+      - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'scripts/check_ui.js'
+      - '.github/workflows/ui-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright and Chromium
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check the page
+        run: node scripts/check_ui.js

@@ -114,6 +114,14 @@ tests the lookups (Open Food Facts only when it's reachable).
 
 This is separate from the tracker app below (`tracker.html`), whose log lives in browser storage.
 
+### Design rules and the UI check
+
+`DESIGN.md` lists the layout rules for the diary: one name per component, chart bars that
+never overlap, labels that never collide, phone-first tap targets, light and dark mode.
+`node scripts/check_ui.js` checks them in a headless browser at phone and desktop sizes
+(it needs Playwright: `npm i --no-save playwright`). CI runs it on every push that changes
+the page (`.github/workflows/ui-check.yml`).
+
 ## Features
 
 - **Food lookup.** Start typing and pick from 186 common foods with real per-100 g energy
@@ -221,12 +229,14 @@ python3 -m http.server 8000
 ```
 index.html        food diary: renders data/food-log.json
 data/food-log.json  the committed food log
+DESIGN.md         layout rules for index.html; scripts/check_ui.js checks them
 tracker.html      tracker app markup and the settings dialog
 css/styles.css    theme tokens, layout, responsive rules
 js/foods.js       the offline food database and its search
 js/storage.js     localStorage persistence, validation, import/export
 js/app.js         rendering and interaction
 .github/workflows/deploy.yml   GitHub Pages deployment
+.github/workflows/ui-check.yml runs scripts/check_ui.js when the page changes
 ```
 
 `storage.js` owns all persistence and never touches the DOM; `app.js` owns all rendering

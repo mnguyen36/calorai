@@ -48,16 +48,16 @@
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     /* Top bar: brand and the zoom level, sticky so they stay in reach */
-    .bar {
+    .topbar {
       position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 0 16px;
       background: color-mix(in srgb, var(--page) 82%, transparent);
       -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
       border-bottom: 1px solid transparent; transition: border-color .2s;
     }
-    .bar.stuck { border-bottom-color: var(--border); }
+    .topbar.stuck { border-bottom-color: var(--border); }
     .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
     .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
-    .brand .mark { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--accent-soft); font-size: 17px; }
+    .brand .mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); font-size: 17px; }
     .views { display: inline-flex; position: relative; background: var(--surface-2); border-radius: 999px; padding: 3px; }
     .views a {
       position: relative; padding: 6px 16px; border-radius: 999px; text-decoration: none;
@@ -70,7 +70,7 @@
     .period { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 12px; }
     .period-text { min-width: 0; }
     .eyebrow { font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; min-height: 20px; }
-    .eyebrow a { color: var(--ink-2); text-decoration: none; }
+    .eyebrow a { color: var(--ink-2); text-decoration: none; display: inline-block; padding: 6px 0; margin: -6px 0; }
     .eyebrow a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
     .title { margin: 2px 0 0; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
     .title strong { font-weight: inherit; }
@@ -97,7 +97,7 @@
 
     @media (max-width: 520px) {
       .bar-in { height: 52px; }
-      .brand .name { display: none; }
+      .brand .brand-name { display: none; }
       .views { flex: 1; max-width: 300px; }
       .views a { flex: 1; text-align: center; padding: 6px 0; }
       .title { font-size: 22px; gap: 4px 8px; }
@@ -127,18 +127,16 @@
     .colchart .slot { position: relative; display: flex; justify-content: center; align-items: flex-end; cursor: pointer; border: 0; background: none; padding: 0; border-radius: 6px; }
     .colchart .slot:hover, .colchart .slot:focus-visible { background: var(--accent-soft); outline: none; }
     .colchart .bar { width: 24px; background: var(--eat); border-radius: 4px 4px 0 0; }
-    .colchart .pair { display: flex; align-items: flex-end; gap: 2px; height: 100%; position: relative; }
-    .colchart .pair .bar { width: 14px; }
+    .colchart .pair { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 100%; width: 72%; max-width: 46px; }
+    .colchart .pair .bar { flex: 1; width: auto; max-width: 20px; }
     .colchart .bar.burn { background: var(--burn); }
-    .colchart .slot.none .bar.burn { background: var(--burn); }
-    .chart-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 6px; }
+        .chart-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 6px; }
     .chart-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
     .colchart .slot.none .bar { background: transparent; }
-    .colchart .cap { position: absolute; font-size: 12px; font-weight: 600; transform: translateY(-100%); padding-bottom: 3px; white-space: nowrap; }
     .colchart .xl { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, 1fr); font-size: 12px; color: var(--ink-2); text-align: center; }
     .colchart .xl .today { color: var(--ink); font-weight: 650; }
-    .refline { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--ink-2); pointer-events: none; z-index: 1; }
-    .refline span { position: absolute; right: 0; top: -18px; font-size: 11px; color: var(--ink-2); background: var(--surface); padding: 0 2px 0 6px; }
+    .refline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--ink-2); opacity: .8; pointer-events: none; z-index: 1; }
+    .chart-key .goal-key { display: inline-block; width: 14px; border-top: 1.5px dashed var(--ink-2); vertical-align: 3px; margin-right: 5px; }
 
     /* Calendar heatmap (month) */
     .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -168,12 +166,18 @@
     .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 
     /* Horizontal bars (meals, top foods) */
-    .hbars { display: grid; grid-template-columns: minmax(80px, max-content) 1fr; gap: 8px 12px; align-items: center; }
-    .hbars .lab { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+    .hbars { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+    .hbars .lab { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-width: 0; }
     .hbars .lab small { color: var(--ink-2); }
     .hbars .track { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .hbars .hb { height: 14px; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
     .hbars .val { font-size: 13px; white-space: nowrap; }
+    /* Phones: each name on its own line over its bar, so names are never cut. */
+    @media (max-width: 520px) {
+      .hbars { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .hbars .lab { white-space: normal; overflow: visible; }
+      .hbars .track { margin-bottom: 8px; }
+    }
 
     /* Table view */
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -241,7 +245,7 @@
     details.more { margin-top: 12px; border-top: 1px solid var(--grid); padding-top: 10px; font-size: 14px; }
     details.more > summary { cursor: pointer; color: var(--ink-2); font-size: 13px; font-weight: 600; }
     details.more > summary:hover { color: var(--accent); }
-    details.more .detail { padding: 8px 0 0; }
+    details.more .more-body { padding: 8px 0 0; }
     .keys { white-space: nowrap; }
     @media (hover: none) { .keys { display: none; } }
     @media (max-width: 520px) {
@@ -256,9 +260,9 @@
 </head>
 <body>
   <div class="wrap">
-    <header class="bar" id="bar">
+    <header class="topbar" id="bar">
       <div class="bar-in">
-        <a id="home" class="brand" href="#" aria-label="CalorAI, today"><span class="mark" aria-hidden="true">🥑</span><span class="name">CalorAI</span></a>
+        <a id="home" class="brand" href="#" aria-label="CalorAI, today"><span class="mark" aria-hidden="true">🥑</span><span class="brand-name">CalorAI</span></a>
         <nav class="views" aria-label="View">
           <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
         </nav>
@@ -560,7 +564,7 @@
     if (a.heartPts != null) bits.push(fmt(a.heartPts) + ' heart pts');
     var head = a.source + (a.asOf ? ', as of ' + a.asOf : '') + '. Burned includes resting energy' +
       (d === todayISO() ? ' and keeps rising until the day ends.' : '.');
-    return el('details', { class: 'more' }, [el('summary', { text: 'Activity details' }), el('div', { class: 'detail' }, [
+    return el('details', { class: 'more' }, [el('summary', { text: 'Activity details' }), el('div', { class: 'more-body' }, [
       el('p', { class: 'dim', style: 'margin:0', text: head }),
       bits.length ? el('p', { style: 'margin:6px 0 0', text: bits.join(' · ') }) : null,
       a.note ? el('p', { class: 'note', text: a.note }) : null,
@@ -673,24 +677,25 @@
     var vals = days.map(dayTotal), burns = days.map(burnedOn);
     var hasBurn = burns.some(function (b) { return b != null; });
     var max = Math.max.apply(null, vals.concat(burns).map(function (v) { return v || 0; }).concat([DATA.goal])) * 1.08;
-    var maxDay = vals.indexOf(Math.max.apply(null, vals.map(function (v) { return v || 0; })));
 
     var plot = el('div', { class: 'plot' });
     days.forEach(function (d, i) {
       var v = vals[i], b = burns[i], h = v == null ? 0 : Math.max(2, v / max * 100), hb = b == null ? 0 : Math.max(2, b / max * 100);
       var label = fmtDate(parseISO(d), { weekday: 'long', month: 'short', day: 'numeric' });
-      var cap = v != null && i === maxDay ? el('span', { class: 'cap tnum', style: 'bottom:' + h + '%', text: fmt(v) }) : null;
       var slot = el('a', { class: 'slot' + (v == null ? ' none' : ''), href: href('day', parseISO(d)),
         'aria-label': label + ': ' + (v == null ? 'nothing logged' : fmt(v) + ' kcal eaten') + (b == null ? '' : ', ' + fmt(b) + ' kcal burned') },
-        hasBurn ? [el('div', { class: 'pair' }, [el('div', { class: 'bar', style: 'height:' + h + '%' }), el('div', { class: 'bar burn', style: 'height:' + hb + '%' }), cap])]
-                : [el('div', { class: 'bar', style: 'height:' + h + '%' }), cap]);
+        hasBurn ? [el('div', { class: 'pair' }, [el('div', { class: 'bar', style: 'height:' + h + '%' }), el('div', { class: 'bar burn', style: 'height:' + hb + '%' })])]
+                : [el('div', { class: 'bar', style: 'height:' + h + '%' })]);
       bindTip(slot, (v == null ? ['—', label, 'Nothing logged'] : [fmt(v) + ' kcal eaten', label,
         (v > DATA.goal ? '▲ ' + fmt(v - DATA.goal) + ' over goal' : fmt(DATA.goal - v) + ' under goal')])
         .concat(burnLines(d, v), v == null ? [] : [DATA.byDay[d].length + ' entries · click to open']));
       plot.appendChild(slot);
     });
-    plot.appendChild(el('div', { class: 'refline', style: 'bottom:' + (DATA.goal / max * 100) + '%' }, [el('span', { text: 'Goal ' + fmt(DATA.goal) })]));
-    var key = hasBurn ? el('div', { class: 'chart-key' }, [el('span', null, [el('i', { style: 'background:var(--eat)' }), 'Eaten']), el('span', null, [el('i', { style: 'background:var(--burn)' }), 'Burned (fitness tracker)'])]) : null;
+    plot.appendChild(el('div', { class: 'refline', style: 'bottom:' + (DATA.goal / max * 100) + '%', 'aria-hidden': 'true' }));
+    var key = el('div', { class: 'chart-key' }, [
+      el('span', null, [el('i', { style: 'background:var(--eat)' }), 'Eaten']),
+      hasBurn ? el('span', null, [el('i', { style: 'background:var(--burn)' }), 'Burned']) : null,
+      el('span', null, [el('span', { class: 'goal-key', 'aria-hidden': 'true' }), 'Goal ' + fmt(DATA.goal)])]);
     var chart = el('div', { class: 'colchart', role: 'group', 'aria-label': 'Calories per day this week' }, [
       plot,
       el('div', { class: 'xl' }, days.map(function (d) { return el('span', { class: d === today ? 'today' : '', text: fmtDate(parseISO(d), { weekday: 'short' }) + ' ' + parseISO(d).getDate() }); }))

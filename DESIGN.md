@@ -1,0 +1,75 @@
+# Design rules for the food diary
+
+These rules keep `index.html` readable on a phone. Each one comes from a real bug.
+`scripts/check_ui.js` checks them, so run it before you commit any change to the page:
+
+```sh
+npm i --no-save playwright   # once; skip where Playwright is already installed
+node scripts/check_ui.js     # exit 0 = pass, 1 = a list of what broke and where
+```
+
+It serves the repo, opens the latest day, the latest week, the busiest week (the most days
+with both eaten and burned bars) and the latest month, at 360 px, 390 px and 1100 px wide,
+in light and dark mode. `--url URL` checks a page that is already served, and `--root DIR`
+checks another copy of the site (for example an old `index.html` next to `data/`).
+CI runs the same check on every push that touches the page (`.github/workflows/ui-check.yml`).
+
+## 1. Every class belongs to one component
+
+A class styled on its own (`.bar { … }`) applies everywhere that name appears. Give each
+component its own prefix or a distinct name (`.topbar`, `.brand-name`, `.more-body`), and
+style its parts through it (`.colchart .bar`).
+
+*Why:* the nav redesign styled the header as `.bar` (sticky, `margin: 0 -16px`,
+`padding: 0 16px`). The week chart's bars were also `.bar`, so they took on that padding
+and margin. Each day's two bars grew to 32 px, slid over each other, and the chart
+looked clunky. **Checked:** a class with a global rule that sets layout (position, margin,
+padding, size, display, flex/grid, border, background…) must not also be a part of
+another component's selector.
+
+## 2. Chart marks stay in their slot and never overlap
+
+- Each day's bars sit side by side inside that day's column, with a gap of 2 to 3 px between them.
+- Bars stand on one baseline. They are thin, at most 20 px wide on a phone, with rounded tops.
+- A reference line (the goal) is a thin dashed line under the bars. Its value goes in the
+  legend ("Goal 2,000"), not as a label in the plot, where it collides with bars.
+- Two or more series get a legend (Eaten, Burned, Goal). Identity never rides on color
+  alone.
+
+**Checked:** each bar inside its day; no two bars overlap.
+
+## 3. Text never collides and is never cut off unexpectedly
+
+- Labels that can grow (food names, dates, numbers) either wrap or end in an ellipsis.
+  They never run under other text.
+- On a phone, put a label over its bar (the contributor list) rather than squeezing both
+  into one line.
+- Numbers use tabular figures.
+
+**Checked:** no two pieces of text overlap in the header, period heading, filter chips,
+chart legend, charts, calendar, stats, meal headings and contributor bars. Text that
+overflows its box must show an ellipsis.
+
+## 4. Phone first
+
+- Design at 360 px wide, then let wider screens add room. Nothing may make the page
+  scroll sideways.
+- Every link and button in the header, period heading and filter chips is at least
+  32 × 32 px to tap. Give a small text link vertical padding (with a negative margin, if
+  the layout must not move).
+- The brand shows only its mark on a phone; the name comes back at wider sizes.
+
+**Checked:** no sideways scroll; tap targets ≥ 32 × 32.
+
+## 5. Light and dark mode both work
+
+Colors come from the CSS variables (`--ink`, `--ink-2`, `--eat`, `--burn`, …), which
+have a light and a dark value. Don't hard-code a color that only works on one ground.
+
+**Checked:** every view in both modes, with no script errors.
+
+## 6. Look at it
+
+The check catches geometry. It can't tell whether a page reads well. After a visual
+change, take a phone-sized screenshot (390 px wide) of the views you touched, in both
+modes, and look at it before you push.
