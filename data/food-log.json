@@ -1074,6 +1074,164 @@
           "detail": "The flight: cupcake with cream swirl and caramel, soft-serve Butterbeer ice cream, Butterbeer drink with foam"
         }
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Scrambled eggs",
+      "amount": "~150 g (about 2-3 eggs)",
+      "calories": 225,
+      "protein": 15,
+      "carbs": 2,
+      "sugar": 1.5,
+      "fat": 17,
+      "satFat": 5,
+      "salt": 0.9,
+      "note": "Estimate from the photo: a generous hotel portion, ~150 g, made with some butter or milk (~150 kcal/100 g).",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Full English: scrambled eggs, a thick bacon rasher, a pork sausage, two hash browns, a grilled tomato, button mushrooms, ketchup; a glass of orange juice"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Back bacon, thick rasher",
+      "amount": "1 large rasher (~50 g cooked)",
+      "calories": 140,
+      "protein": 12,
+      "carbs": 0.5,
+      "sugar": 0,
+      "fat": 10,
+      "satFat": 3.5,
+      "salt": 2,
+      "note": "Estimate: one large, thick UK back-bacon rasher, about two normal rashers' worth (~280 kcal/100 g cooked). Bacon is salty.",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Pork sausage",
+      "amount": "1 sausage (~45 g)",
+      "calories": 130,
+      "protein": 6,
+      "carbs": 4,
+      "sugar": 0.8,
+      "fiber": 0.3,
+      "fat": 10,
+      "satFat": 3.7,
+      "salt": 0.8,
+      "note": "Estimate: one standard British pork sausage, grilled (~290 kcal/100 g).",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Hash browns",
+      "amount": "2 triangles (~90 g)",
+      "calories": 175,
+      "protein": 2,
+      "carbs": 22,
+      "sugar": 0.4,
+      "fiber": 2,
+      "fat": 9,
+      "satFat": 0.8,
+      "salt": 0.6,
+      "note": "Estimate: two frozen-style hash brown triangles, oven-baked or fried (~195 kcal/100 g).",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Grilled tomato and mushrooms",
+      "amount": "1 tomato (2 halves) + ~9 button mushrooms",
+      "calories": 60,
+      "protein": 3,
+      "carbs": 5,
+      "sugar": 3.5,
+      "fiber": 2.5,
+      "fat": 3.5,
+      "satFat": 0.8,
+      "salt": 0.3,
+      "note": "Estimate: ~100 g grilled tomato (~20 kcal) and ~80 g button mushrooms cooked with a little oil or butter (~40 kcal).",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Tomato ketchup",
+      "amount": "1 sachet (~10 g)",
+      "calories": 10,
+      "protein": 0.1,
+      "carbs": 2.3,
+      "sugar": 2.3,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.18,
+      "note": "One Heinz sachet squeezed out (~102 kcal/100 g); two more sachets on the plate look unopened.",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "breakfast",
+      "category": "drink",
+      "food": "Orange juice",
+      "amount": "1 glass (~200 ml)",
+      "calories": 90,
+      "protein": 1.4,
+      "carbs": 20,
+      "sugar": 17,
+      "fiber": 0.4,
+      "fat": 0.2,
+      "satFat": 0,
+      "salt": 0,
+      "note": "Estimate: a hotel-breakfast glass of orange juice, ~200 ml at ~45 kcal/100 ml. Assumed you drank it, as it's in the photo.",
+      "sources": [
+        {
+          "label": "Breakfast plate (photo)",
+          "url": "data/evidence/2026-12-21-scrambled-eggs.jpg",
+          "detail": "Same plate as the scrambled eggs"
+        }
+      ]
     }
   ],
   "activity": [
