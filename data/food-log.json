@@ -1232,6 +1232,69 @@
           "detail": "Same plate as the scrambled eggs"
         }
       ]
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Steak with onions, beans and sweet Asian sauce",
+      "amount": "200 g steak + onions, green beans, ~3 tbsp sauce",
+      "calories": 600,
+      "protein": 58,
+      "carbs": 28,
+      "sugar": 20,
+      "fiber": 3,
+      "fat": 27,
+      "satFat": 9,
+      "salt": 3,
+      "note": "Estimate: 200 g cooked beef steak, sirloin-like (~410 kcal), ~50 g onions and ~60 g green beans (~40 kcal), ~3 tbsp sweet Asian sauce such as teriyaki or black pepper (~90 kcal), a little cooking oil (~60 kcal). The sauce carries most of the sugar and salt."
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "dinner",
+      "category": "food",
+      "food": "White rice (small bowl)",
+      "amount": "~150 g cooked",
+      "calories": 195,
+      "protein": 4,
+      "carbs": 43,
+      "sugar": 0.1,
+      "fiber": 0.6,
+      "fat": 0.4,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: a small bowl of steamed white rice, ~150 g cooked (~130 kcal/100 g)."
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Stir-fried vegetables",
+      "amount": "200 g",
+      "calories": 140,
+      "protein": 4,
+      "carbs": 14,
+      "sugar": 7,
+      "fiber": 5,
+      "fat": 7,
+      "satFat": 1,
+      "salt": 1.2,
+      "note": "Estimate: 200 g mixed stir-fried vegetables (~60 kcal) with about half a tablespoon of oil (~60 kcal) and a little sauce (~20 kcal)."
+    },
+    {
+      "date": "2026-12-20",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Diet Coke",
+      "amount": "1 can (330 ml)",
+      "calories": 1,
+      "protein": 0,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.05,
+      "note": "Assumed a 330 ml can; Diet Coke has ~0.4 kcal per 100 ml."
     }
   ],
   "activity": [
@@ -1298,6 +1361,20 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-19-google-fit-activity.png",
           "detail": "Google Fit Energy expended, Sat Dec 19: 2,915 Cal"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 3015,
+      "note": "Whole day, from the Google Fit Energy expended screen.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-20-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Sunday December 20: 3,015 Cal; walks at 10:08 (76 Cal), 10:48 (41 Cal), 11:12 (26 Cal), 12:17 (35 Cal)"
         }
       ]
     }
