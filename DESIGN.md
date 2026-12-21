@@ -42,12 +42,14 @@ another component's selector.
 
 ## 3. Chart marks stay in their slot and never overlap
 
-- Each day's bars sit side by side inside that day's column, with a gap of 2 to 3 px between them.
-- Bars stand on one baseline. They are thin, at most 20 px wide on a phone, with rounded tops.
+- A bar stays inside its day's column. If a chart ever shows two bars a day, they sit
+  side by side with a 2 to 3 px gap, never on top of each other.
+- Bars start at one baseline (or the zero line). They are thin, at most 22 px wide on a
+  phone, with the end away from the baseline rounded.
 - A reference line (the goal) is a thin dashed line under the bars. Its value goes in the
   legend ("Goal 2,000"), not as a label in the plot, where it collides with bars.
-- Two or more series get a legend (Eaten, Burned, Goal). Identity never rides on color
-  alone.
+- When color carries meaning (deficit vs surplus), a legend names it. Identity never
+  rides on color alone: the bar's direction and its signed value say it too.
 
 **Checked:** each bar inside its day; no two bars overlap.
 
