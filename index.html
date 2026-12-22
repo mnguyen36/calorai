@@ -122,15 +122,16 @@
     .meter.over > span { background: var(--warning); }
 
     /* Column chart (week) */
-    .colchart { position: relative; height: 200px; margin-top: 6px; }
-    .colchart .plot { position: absolute; left: 0; right: 0; top: 18px; bottom: 26px; border-bottom: 1px solid var(--axis); display: grid; grid-template-columns: repeat(7, 1fr); }
+    .colchart { position: relative; height: 212px; margin-top: 6px; }
+    .colchart .plot { position: absolute; left: 0; right: 0; top: 18px; bottom: 38px; border-bottom: 1px solid var(--axis); display: grid; grid-template-columns: repeat(7, 1fr); }
     .colchart .slot { position: relative; display: flex; justify-content: center; align-items: flex-end; cursor: pointer; border: 0; background: none; padding: 0; border-radius: 6px; }
     .colchart .slot:hover, .colchart .slot:focus-visible { background: var(--accent-soft); outline: none; }
     .colchart .bar { width: 24px; background: var(--eat); border-radius: 4px 4px 0 0; }
         .chart-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 0 0 6px; }
     .chart-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
     .colchart .slot.none .bar { background: transparent; }
-    .colchart .xl { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, 1fr); font-size: 12px; color: var(--ink-2); text-align: center; }
+    .colchart .xl { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 12px; line-height: 15px; color: var(--ink-2); text-align: center; }
+    .colchart .xl span span { display: block; white-space: nowrap; }
     .colchart .xl .today { color: var(--ink); font-weight: 650; }
     /* Eaten vs burned (week): burned is a pale column with a blue top, eaten a bar inside it */
     .colchart .bud { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 72%; max-width: 32px; background: var(--burn-soft); border-top: 2px solid var(--burn); border-radius: 4px 4px 0 0; }
@@ -793,7 +794,8 @@
       el('span', null, [el('span', { class: 'goal-key', 'aria-hidden': 'true' }), 'Goal ' + fmt(DATA.goal)])]);
     var chart = el('div', { class: 'colchart' + (vs ? ' vs' : ''), role: 'group', 'aria-label': vs ? 'Calories eaten and burned per day this week' : 'Calories per day this week' }, [
       plot,
-      el('div', { class: 'xl' }, days.map(function (d) { return el('span', { class: d === today ? 'today' : '', text: fmtDate(parseISO(d), { weekday: 'short' }) + ' ' + parseISO(d).getDate() }); }))
+      // Weekday over the day's number: one line of "Wed 23" doesn't fit a 360 px phone.
+      el('div', { class: 'xl' }, days.map(function (d) { return el('span', { class: d === today ? 'today' : '' }, [el('span', { text: fmtDate(parseISO(d), { weekday: 'short' }) }), el('span', { class: 'tnum', text: String(parseISO(d).getDate()) })]); }))
     ]);
 
     var list = entriesIn(p.from, p.to);

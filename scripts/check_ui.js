@@ -70,8 +70,11 @@ function checkCss(file) {
 }
 
 // ---------- 2. Rendered pages ----------
+// The page's clock is pinned to 9 pm on the latest logged day, so "today" (drawn bold,
+// partly logged) is always in the latest week and month, whenever the check runs.
 const VIEWS = [
-  ['day (today)', '#/day/' + new Date().toISOString().slice(0, 10)],
+  ['day (today)', null],
+  ['empty day', null],         // the day before the first entry: nothing logged
   ['latest week', null],       // filled in from the log: the week of its latest entry
   ['busiest week', null],      // the week with the most days that have eaten AND burned bars
   ['latest month', null],
@@ -141,6 +144,19 @@ function inspect() {
       out.push(`${name(worst.e)} sticks out of its card by ${Math.round(worst.over)}px (card "${(card.querySelector('h2, h3, summary') || card).textContent.trim().slice(0, 30)}")`);
     }
   });
+  // Chart axes: each date label stays on one line, and the plot ends above the labels.
+  document.querySelectorAll('.colchart, .run').forEach(chart => {
+    const xl = chart.querySelector('.xl'), plot = chart.querySelector('.plot');
+    if (!xl || !plot || !vis(chart)) return;
+    // Each line of a label is its own element (a two-line label stacks spans): none may wrap.
+    [...xl.querySelectorAll('span')].filter(sp => vis(sp) && !sp.querySelector('span')).forEach(sp => {
+      const r = document.createRange(); r.selectNodeContents(sp);
+      const lines = new Set([...r.getClientRects()].map(q => Math.round(q.top)));
+      if (lines.size > 1) out.push(`chart date "${sp.textContent}" wraps onto ${lines.size} lines`);
+    });
+    const labelsTop = Math.min(...[...xl.children].filter(vis).map(sp => { const r = document.createRange(); r.selectNodeContents(sp); return Math.min(...[...r.getClientRects()].map(q => q.top)); }));
+    if (plot.getBoundingClientRect().bottom > labelsTop + 0.5) out.push(`chart plot runs into its date labels (plot ends at ${Math.round(plot.getBoundingClientRect().bottom)}, labels start at ${Math.round(labelsTop)})`);
+  });
   // Labels: no two pieces of text overlap in the chrome and the charts.
   const AREAS = '.topbar, .period, .chips, .chart-key, .colchart, .run, .total-head, .cal, .stats, .meal-head, .hbars';
   const texts = [];
@@ -186,11 +202,16 @@ async function checkPages(base) {
   const burned = new Set((log.activity || []).map(a => a.date)), full = {};
   new Set((log.entries || []).map(e => e.date)).forEach(d => { if (burned.has(d)) full[monday(d)] = (full[monday(d)] || 0) + 1; });
   const busiest = Object.keys(full).sort((a, b) => full[b] - full[a] || (a < b ? 1 : -1))[0] || monday(last);
-  VIEWS[1][1] = '#/week/' + last; VIEWS[2][1] = '#/week/' + busiest; VIEWS[3][1] = '#/month/' + last.slice(0, 7);
+  const first = (log.entries || []).map(e => e.date).sort()[0] || last;
+  const before = new Date(first + 'T12:00:00Z'); before.setUTCDate(before.getUTCDate() - 1);
+  const set = (name, hash) => { VIEWS.find(v => v[0] === name)[1] = hash; };
+  set('day (today)', '#/day/' + last); set('empty day', '#/day/' + before.toISOString().slice(0, 10));
+  set('latest week', '#/week/' + last); set('busiest week', '#/week/' + busiest); set('latest month', '#/month/' + last.slice(0, 7));
   const browser = await chromium.launch();
   try {
     for (const [sizeName, viewport, extraCss] of SIZES) for (const scheme of ['light', 'dark']) {
       const page = await browser.newPage({ viewport, colorScheme: scheme });
+      await page.clock.setFixedTime(new Date(last + 'T21:00:00'));
       if (extraCss) await page.addInitScript(css => addEventListener('DOMContentLoaded', () => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }))), extraCss);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));

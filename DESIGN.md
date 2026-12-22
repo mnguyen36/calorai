@@ -8,9 +8,11 @@ npm i --no-save playwright   # once; skip where Playwright is already installed
 node scripts/check_ui.js     # exit 0 = pass, 1 = a list of what broke and where
 ```
 
-It serves the repo, opens the latest day, the latest week, the busiest week (the most days
-with both eaten and burned bars) and the latest month, at 360 px (also with a wider font),
-390 px and 1100 px wide, in light and dark mode. `--url URL` checks a page that is already served, and `--root DIR`
+It serves the repo, opens the latest day, a day with nothing logged, the latest week, the
+busiest week (the most days with both eaten and burned bars) and the latest month, at
+360 px (also with a wider font), 390 px and 1100 px wide, in light and dark mode. The
+page's clock is pinned to 9 pm on the latest logged day, so "today" (bold, partly logged)
+is always in view, whatever day the check runs. `--url URL` checks a page that is already served, and `--root DIR`
 checks another copy of the site (for example an old `index.html` next to `data/`).
 CI runs the same check on every push that touches the page (`.github/workflows/ui-check.yml`).
 
@@ -70,10 +72,19 @@ another component's selector.
 - On a phone, put a label over its bar (the contributor list) rather than squeezing both
   into one line.
 - Numbers use tabular figures.
+- A chart's date labels never wrap, and the plot ends above them. In the week chart the
+  weekday sits over the day's number ("Mon" / "21"), because "Wed 23" on one line doesn't
+  fit a 360 px phone. Columns use `minmax(0, 1fr)`, so a bold "today" can't widen its
+  column and squeeze the others.
+
+*Why:* on the first day of a new week, today's bold label widened its column, "Wed 23"
+wrapped onto two lines, and the axis line ran through "Mon 21". The check missed it
+because it ran on a day when this week held no "today" in view.
 
 **Checked:** no two pieces of text overlap in the header, period heading, filter chips,
 chart legend, charts, calendar, stats, meal headings and contributor bars. Text that
-overflows its box must show an ellipsis.
+overflows its box must show an ellipsis. Each line of a chart's date labels stays on one
+line, and the plot never reaches into the labels.
 
 ## 5. Phone first
 
