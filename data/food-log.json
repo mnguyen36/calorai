@@ -1370,6 +1370,68 @@
       "fat": 0,
       "salt": 0,
       "note": "Coca-Cola Classic (UK) at 42 kcal and 10.6 g sugar per 100 ml."
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Chicken curry",
+      "amount": "150 g",
+      "calories": 225,
+      "protein": 18,
+      "carbs": 8,
+      "sugar": 4,
+      "fiber": 1,
+      "fat": 13,
+      "satFat": 5,
+      "salt": 1.2,
+      "note": "Late dinner. Estimate: chicken in a creamy curry sauce at about 150 kcal per 100 g."
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Garlic naan, half",
+      "amount": "half a naan (~65 g)",
+      "calories": 210,
+      "protein": 6,
+      "carbs": 33,
+      "sugar": 2,
+      "fiber": 1.5,
+      "fat": 6,
+      "satFat": 2.5,
+      "salt": 0.8,
+      "note": "Late dinner. Estimate: a restaurant garlic naan is about 420 kcal whole."
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Grilled chicken drumstick",
+      "amount": "1 drumstick (~75 g meat, with skin)",
+      "calories": 165,
+      "protein": 20,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 9,
+      "satFat": 2.5,
+      "salt": 0.5,
+      "note": "Late dinner. Estimate: one drumstick with skin at about 215 kcal per 100 g of meat."
+    },
+    {
+      "date": "2026-12-21",
+      "meal": "dinner",
+      "category": "food",
+      "food": "White rice",
+      "amount": "75 g cooked",
+      "calories": 98,
+      "protein": 2,
+      "carbs": 21.5,
+      "sugar": 0,
+      "fiber": 0.3,
+      "fat": 0.2,
+      "salt": 0,
+      "note": "Late dinner. Plain cooked white rice at 130 kcal per 100 g."
     }
   ],
   "activity": [
@@ -1450,6 +1512,25 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-20-google-fit-activity.png",
           "detail": "Google Fit Energy expended, Sunday December 20: 3,015 Cal; walks at 10:08 (76 Cal), 10:48 (41 Cal), 11:12 (26 Cal), 12:17 (35 Cal)"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 3396,
+      "steps": 21279,
+      "distanceKm": 14.39,
+      "moveMin": 286,
+      "heartPts": 43,
+      "distanceMi": 8.94,
+      "note": "Whole day, from the Google Fit home screen just before midnight.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-21-google-fit-activity.png",
+          "detail": "Google Fit home, Monday December 21: 3,396 Cal, 21,279 steps, 8.94 mi, 286 Move Min, 43 Heart Pts"
         }
       ]
     }
