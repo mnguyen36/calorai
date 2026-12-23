@@ -138,6 +138,7 @@
     .colchart .bud.part { border-top-style: dashed; }
     .colchart .bud.est { background: none; border: 1.5px dashed var(--burn); border-bottom: 0; }
     .chart-key .est-key { border: 1.5px dashed var(--burn); border-radius: 2px; }
+    .chart-key .part-key { background: var(--burn-soft); border-top: 2px dashed var(--burn); border-radius: 2px; }
     .target-note { font-size: 13px; color: var(--ink-2); margin: 6px 0 0; }
     .colchart.vs .bar { position: relative; z-index: 1; width: 36%; max-width: 14px; }
     .colchart.vs .bar.flat { border-radius: 0; }
@@ -804,22 +805,26 @@
     var vals = days.map(dayTotal), burns = CAT ? days.map(function () { return null; }) : days.map(burnedOn);
     var vs = burns.some(function (b) { return b != null; }) || (DATA.netGoal != null && !CAT);
     var net = DATA.netGoal != null && !CAT;
-    // Estimated burns stand in as dashed outlines for days that have food but no full burn yet.
-    var ests = days.map(function (d, i) { var t = targetFor(d); return net && vals[i] != null && t.est ? t.kcal - DATA.netGoal : null; });
+    // A reading is always drawn as a real column; one taken before the day is over has a dashed
+    // top ("so far"). Where the expected whole-day burn is higher than that (or there is no
+    // reading yet), a dashed outline shows the estimate above it.
+    var partial = days.map(function (d, i) { return burns[i] != null && net && targetFor(d).est; });
+    var ests = days.map(function (d, i) { var t = targetFor(d), full = t.kcal - (DATA.netGoal || 0);
+      return net && vals[i] != null && t.est && (burns[i] == null || full > burns[i] + 0.5) ? full : null; });
     var max = Math.max.apply(null, vals.concat(burns, ests).map(function (v) { return v || 0; }).concat(net ? [] : [DATA.goal])) * 1.08;
     var pct = function (v) { return v / max * 100; };
 
     var plot = el('div', { class: 'plot' });
     days.forEach(function (d, i) {
-      var v = vals[i], b = burns[i], h = v == null ? 0 : Math.max(2, pct(v)), part = d === today;
+      var v = vals[i], b = burns[i], h = v == null ? 0 : Math.max(2, pct(v)), part = partial[i];
       var kids = [];
       if (ests[i] != null) kids.push(el('div', { class: 'bud est', style: 'height:' + pct(ests[i]) + '%' }));
-      else if (b != null) kids.push(el('div', { class: 'bud' + (part ? ' part' : ''), style: 'height:' + pct(b) + '%' }));
-      if (v != null && b != null && ests[i] == null && v > b) {
+      if (b != null) kids.push(el('div', { class: 'bud' + (part ? ' part' : ''), style: 'height:' + pct(b) + '%' }));
+      if (v != null && b != null && v > b) {
         kids.push(el('div', { class: 'bar flat', style: 'height:' + pct(b) + '%' }));
         kids.push(el('div', { class: 'over', style: 'bottom:calc(' + pct(b) + '% + 2px);height:calc(' + (pct(v) - pct(b)) + '% - 2px)' }));
       } else kids.push(el('div', { class: 'bar', style: 'height:' + h + '%' }));
-      if (v != null && b != null && ests[i] == null) kids.push(el('span', { class: 'val tnum', style: 'bottom:calc(' + pct(Math.max(v, b)) + '% + 3px)', text: signed(Math.round(v - b)) }));
+      if (v != null && b != null) kids.push(el('span', { class: 'val tnum', style: 'bottom:calc(' + pct(Math.max(v, b, ests[i] || 0)) + '% + 3px)', text: signed(Math.round(v - b)) }));
       var label = fmtDate(parseISO(d), { weekday: 'long', month: 'short', day: 'numeric' });
       var slot = el('a', { class: 'slot' + (v == null ? ' none' : ''), href: href('day', parseISO(d)),
         'aria-label': label + ': ' + (v == null ? 'nothing logged' : fmt(v) + ' kcal eaten') + (b == null ? '' : ', ' + fmt(b) + ' kcal burned') },
@@ -834,6 +839,7 @@
     var key = el('div', { class: 'chart-key' }, [
       vs ? el('span', null, [el('i', { style: 'background:var(--eat)' }), 'Eaten']) : null,
       vs ? el('span', null, [el('i', { class: 'bud-key' }), net ? 'Burned (target)' : 'Burned']) : null,
+      partial.some(Boolean) ? el('span', null, [el('i', { class: 'part-key' }), 'Burned so far']) : null,
       ests.some(function (x) { return x != null; }) ? el('span', null, [el('i', { class: 'est-key' }), 'Estimated burn']) : null,
       anyOver ? el('span', null, [el('i', { style: 'background:var(--gain)' }), 'Ate more than burned']) : null,
       net ? null : el('span', null, [el('span', { class: 'goal-key', 'aria-hidden': 'true' }), 'Goal ' + fmt(DATA.goal)])]);
