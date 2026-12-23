@@ -58,6 +58,12 @@
     .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
     .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
     .brand .mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); font-size: 17px; }
+    /* Previous and next stand either side of the zoom, so moving through time stays in reach while you scroll */
+    .shift { display: flex; align-items: center; gap: 4px; min-width: 0; }
+    .nudge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--ink); text-decoration: none; }
+    .nudge:hover { background: var(--surface-2); }
+    .nudge svg { width: 20px; height: 20px; }
+    .nudge[aria-disabled="true"] { color: var(--ink-2); opacity: .35; pointer-events: none; }
     .views { display: inline-flex; position: relative; background: var(--surface-2); border-radius: 999px; padding: 3px; }
     .views a {
       position: relative; padding: 6px 16px; border-radius: 999px; text-decoration: none;
@@ -66,7 +72,7 @@
     .views a:hover { color: var(--ink); }
     .views a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(16,20,26,.12), 0 0 0 1px var(--border); }
 
-    /* Period: where you are, and the one control that moves through time */
+    /* Period: where you are, and the way back to today */
     .period { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px 0 12px; }
     .period-text { min-width: 0; }
     .eyebrow { font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; min-height: 20px; }
@@ -98,6 +104,7 @@
     @media (max-width: 520px) {
       .bar-in { height: 52px; }
       .brand .brand-name { display: none; }
+      .shift { flex: 1; justify-content: flex-end; }
       .views { flex: 1; max-width: 300px; }
       .views a { flex: 1; text-align: center; padding: 6px 0; }
       .title { font-size: 22px; gap: 4px 8px; }
@@ -291,9 +298,13 @@
     <header class="topbar" id="bar">
       <div class="bar-in">
         <a id="home" class="brand" href="#" aria-label="CalorAI, today"><span class="mark" aria-hidden="true">🥑</span><span class="brand-name">CalorAI</span></a>
-        <nav class="views" aria-label="View">
-          <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
-        </nav>
+        <div class="shift">
+          <a id="prev" class="nudge" href="#" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></a>
+          <nav class="views" aria-label="View">
+            <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
+          </nav>
+          <a id="next" class="nudge" href="#" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></a>
+        </div>
       </div>
     </header>
 
@@ -302,10 +313,8 @@
         <div id="crumbs" class="eyebrow"></div>
         <h1 id="title" class="title"></h1>
       </div>
-      <div class="stepper" role="group" aria-label="Move in time">
-        <a id="prev" href="#" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></a>
+      <div class="stepper">
         <a id="today" href="#">Today</a>
-        <a id="next" href="#" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></a>
       </div>
     </section>
     <nav class="chips" aria-label="Category">
@@ -946,6 +955,7 @@
     });
     var prev = document.getElementById('prev'), next = document.getElementById('next');
     prev.href = href(r.view, step(r, -1));
+    prev.setAttribute('aria-label', 'Previous ' + r.view); next.setAttribute('aria-label', 'Next ' + r.view);
     var n = step(r, 1), nextStart = r.view === 'day' ? iso(n) : period({ view: r.view, date: n }).from;
     next.href = href(r.view, n);
     next.setAttribute('aria-disabled', nextStart > todayISO() ? 'true' : 'false');

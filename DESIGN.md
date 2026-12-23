@@ -97,6 +97,8 @@ line, and the plot never reaches into the labels.
   32 × 32 px to tap. Give a small text link vertical padding (with a negative margin, if
   the layout must not move).
 - The brand shows only its mark on a phone; the name comes back at wider sizes.
+- Previous and next sit in the sticky bar, either side of Day / Week / Month, so you can
+  move through time from anywhere on the page. "Today" stays in the period heading.
 
 *Why:* the 5-column day table was 15 px wider than its card at 360 px. It only made
 the page scroll sideways with CI's slightly wider font, so it went unseen locally.
