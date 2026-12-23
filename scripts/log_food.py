@@ -142,8 +142,25 @@ def day_summary(data, date):
     for r in data.get("activity", []):
         if r.get("date") == date:
             lines.append(activity_line(r) + (f" · net {total - r['burned']:+g} kcal (eaten − burned)" if r.get("burned") is not None else ""))
-    lines.append(f"{date}: {fmt_num(total)} kcal of {goal} "
-                 f"({'%g over' % (total - goal) if total > goal else '%g left' % (goal - total)}) · "
+    target, how = goal, f"{goal} goal"
+    if data.get("netGoal") is not None:
+        # Net goal: the target is what the day burned plus netGoal; until the day's burn
+        # is in, the average burn of the 7 readings nearest to it stands in (an estimate).
+        net_goal = data["netGoal"]
+        readings = {r["date"]: r for r in data.get("activity", []) if r.get("burned") is not None}
+        today = datetime.now().date().isoformat()
+        # A reading is the whole day's burn if it was taken after 11 pm (or has no time).
+        whole = lambda d: d in readings and (str(readings[d]["asOf"]).startswith("23:") if readings[d].get("asOf") else d < today)
+        if whole(date):
+            target, how = readings[date]["burned"] + net_goal, f"burned {readings[date]['burned']:g}, net goal {net_goal:g}"
+        else:
+            near = sorted((d for d in readings if d != date and whole(d)),
+                          key=lambda d: abs((datetime.fromisoformat(d) - datetime.fromisoformat(date)).days))[:7]
+            if near:
+                avg = max(sum(readings[d]["burned"] for d in near) / len(near), readings.get(date, {}).get("burned") or 0)
+                target, how = round(avg) + net_goal, f"≈ average burn of {len(near)} days, net goal {net_goal:g}"
+    lines.append(f"{date}: {fmt_num(total)} kcal of {fmt_num(target)} ({how}; "
+                 f"{'%g over' % (total - target) if total > target else '%g left' % (target - total)}) · "
                  f"food {fmt_num(by_cat['food'])} · drinks {fmt_num(by_cat['drink'])}")
     if data.get("proteinGoal") and items:
         prot = sum(e.get("protein") or 0 for _, e in items)

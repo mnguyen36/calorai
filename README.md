@@ -25,6 +25,7 @@ page picks them up on the next deploy.
 ```json
 {
   "goal": 2000,
+  "netGoal": 0,
   "proteinGoal": 150,
   "entries": [
     {
@@ -41,6 +42,11 @@ page picks them up on the next deploy.
   ]
 }
 ```
+
+`netGoal` sets the goal as net calories (eaten − burned). Each day's target is what it
+burned plus `netGoal`; until a day's whole burn is in (a reading taken after 11 pm), the
+average of the 7 nearest whole-day readings stands in, marked ≈. Without `netGoal`, or
+with no burn readings yet, `goal` is a fixed daily target.
 
 `date` (YYYY-MM-DD), `food` and `calories` are required. `meal` defaults to `snack` and
 `category` (`food` or `drink`) to `food`. Nutrients are grams and optional: `protein`,
