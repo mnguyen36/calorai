@@ -1783,6 +1783,21 @@
       "fat": 0,
       "salt": 0,
       "note": "Can size assumed. Coca-Cola Classic (UK) at 42 kcal and 10.6 g sugar per 100 ml."
+    },
+    {
+      "date": "2026-12-23",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Grilled beef skewer",
+      "amount": "100 g",
+      "calories": 230,
+      "protein": 26,
+      "carbs": 3,
+      "sugar": 2,
+      "fat": 13,
+      "satFat": 5,
+      "salt": 1,
+      "note": "Estimate: 100 g of marinated grilled beef at about 230 kcal per 100 g."
     }
   ],
   "activity": [
