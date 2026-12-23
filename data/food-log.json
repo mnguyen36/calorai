@@ -1913,6 +1913,25 @@
           "detail": "Google Fit Energy expended, Tuesday December 22: 3,364 Cal; walks at 00:02 (44 Cal), 08:16 (34 Cal), 08:45 (37 Cal), 09:19 (223 Cal)"
         }
       ]
+    },
+    {
+      "date": "2026-12-23",
+      "source": "Google Fit",
+      "asOf": "20:53",
+      "burned": 3518,
+      "steps": 17139,
+      "distanceKm": 11.22,
+      "moveMin": 211,
+      "heartPts": 35,
+      "distanceMi": 6.97,
+      "note": "So far today, from the Google Fit home screen.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-23-google-fit-activity.png",
+          "detail": "Google Fit home, Wednesday December 23 at 20:53: 3,518 Cal, 17,139 steps, 6.97 mi, 211 Move Min, 35 Heart Pts"
+        }
+      ]
     }
   ]
 }
