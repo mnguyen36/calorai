@@ -19,7 +19,7 @@ CI runs the same check on every push that touches the page (`.github/workflows/u
 ## 1. Every class belongs to one component
 
 A class styled on its own (`.bar { … }`) applies everywhere that name appears. Give each
-component its own prefix or a distinct name (`.topbar`, `.brand-name`, `.more-body`), and
+component its own prefix or a distinct name (`.topbar`, `.jump-n`, `.more-body`), and
 style its parts through it (`.colchart .bar`).
 
 *Why:* the nav redesign styled the header as `.bar` (sticky, `margin: 0 -16px`,
@@ -96,9 +96,10 @@ line, and the plot never reaches into the labels.
 - Every link and button in the header, period heading and filter chips is at least
   32 × 32 px to tap. Give a small text link vertical padding (with a negative margin, if
   the layout must not move).
-- The brand shows only its mark on a phone; the name comes back at wider sizes.
-- Previous and next sit in the sticky bar, either side of Day / Week / Month, so you can
-  move through time from anywhere on the page. "Today" stays in the period heading.
+- The sticky bar holds only navigation, no logo: previous and next either side of
+  Day / Week / Month, so you can move through time from anywhere on the page, and at the
+  end a calendar icon with today's date that jumps to today (or this week or month). It
+  is lit when you are elsewhere and greyed out when you are already there.
 
 *Why:* the 5-column day table was 15 px wider than its card at 360 px. It only made
 the page scroll sideways with CI's slightly wider font, so it went unseen locally.

@@ -47,7 +47,7 @@
     .dim { color: var(--ink-2); }
     .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* Top bar: brand and the zoom level, sticky so they stay in reach */
+    /* Top bar: previous, the zoom level, next, and a jump to today; sticky so they stay in reach */
     .topbar {
       position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 0 16px;
       background: color-mix(in srgb, var(--page) 82%, transparent);
@@ -56,14 +56,19 @@
     }
     .topbar.stuck { border-bottom-color: var(--border); }
     .bar-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
-    .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
-    .brand .mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); font-size: 17px; }
     /* Previous and next stand either side of the zoom, so moving through time stays in reach while you scroll */
     .shift { display: flex; align-items: center; gap: 4px; min-width: 0; }
     .nudge { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--ink); text-decoration: none; }
     .nudge:hover { background: var(--surface-2); }
     .nudge svg { width: 20px; height: 20px; }
     .nudge[aria-disabled="true"] { color: var(--ink-2); opacity: .35; pointer-events: none; }
+    /* Today: a small calendar page with today's date, like a calendar app's "today" button */
+    .jump { flex: none; margin-left: 4px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; text-decoration: none; color: var(--link); position: relative; }
+    .jump:hover { background: var(--surface-2); }
+    .jump::before { content: ""; position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 6px; box-sizing: border-box; }
+    .jump-top { position: absolute; top: 8px; left: 8px; width: 24px; height: 7px; border-radius: 6px 6px 0 0; background: currentColor; }
+    .jump-n { position: relative; top: 3px; font-size: 11px; font-weight: 700; line-height: 1; color: currentColor; }
+    .jump[aria-disabled="true"] { color: var(--ink-2); opacity: .6; pointer-events: none; }
     .views { display: inline-flex; position: relative; background: var(--surface-2); border-radius: 999px; padding: 3px; }
     .views a {
       position: relative; padding: 6px 16px; border-radius: 999px; text-decoration: none;
@@ -82,14 +87,6 @@
     .title strong { font-weight: inherit; }
     .sm { display: none; }
     .badge { font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--link); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
-    .stepper { flex: none; display: inline-flex; align-items: stretch; height: 38px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: 0 1px 2px rgba(16,20,26,.05); overflow: hidden; }
-    .stepper a { display: grid; place-items: center; min-width: 40px; padding: 0 4px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
-    .stepper a + a { border-left: 1px solid var(--border); }
-    .stepper a:hover { background: var(--surface-2); }
-    .stepper a svg { width: 18px; height: 18px; }
-    .stepper #today { padding: 0 14px; }
-    .stepper a[aria-disabled="true"] { color: var(--ink-2); opacity: .45; pointer-events: none; }
-    .stepper #today[aria-disabled="true"] { opacity: 1; color: var(--ink-2); font-weight: 500; }
 
     /* Category: a filter, so it looks like chips, not like the view switch */
     .chips { display: flex; gap: 8px; margin: 0 0 16px; }
@@ -103,13 +100,12 @@
 
     @media (max-width: 520px) {
       .bar-in { height: 52px; }
-      .brand .brand-name { display: none; }
-      .shift { flex: 1; justify-content: flex-end; }
-      .views { flex: 1; max-width: 300px; }
+      .bar-in { gap: 6px; }
+      .shift { flex: 1; }
+      .views { flex: 1; }
       .views a { flex: 1; text-align: center; padding: 6px 0; }
       .title { font-size: 22px; gap: 4px 8px; }
       .lg { display: none; } .sm { display: inline; }
-      .stepper { height: 36px; } .stepper a { min-width: 36px; } .stepper #today { padding: 0 11px; }
       .period { margin-top: 12px; }
     }
 
@@ -297,13 +293,13 @@
   <div class="wrap">
     <header class="topbar" id="bar">
       <div class="bar-in">
-        <a id="home" class="brand" href="#" aria-label="CalorAI, today"><span class="mark" aria-hidden="true">🥑</span><span class="brand-name">CalorAI</span></a>
         <div class="shift">
           <a id="prev" class="nudge" href="#" aria-label="Previous"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></a>
           <nav class="views" aria-label="View">
             <a id="v-day" href="#">Day</a><a id="v-week" href="#">Week</a><a id="v-month" href="#">Month</a>
           </nav>
           <a id="next" class="nudge" href="#" aria-label="Next"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></a>
+          <a id="today" class="jump" href="#" aria-label="Go to today"><span class="jump-top" aria-hidden="true"></span><span id="today-n" class="jump-n tnum" aria-hidden="true"></span></a>
         </div>
       </div>
     </header>
@@ -312,9 +308,6 @@
       <div class="period-text" aria-live="polite">
         <div id="crumbs" class="eyebrow"></div>
         <h1 id="title" class="title"></h1>
-      </div>
-      <div class="stepper">
-        <a id="today" href="#">Today</a>
       </div>
     </section>
     <nav class="chips" aria-label="Category">
@@ -965,7 +958,9 @@
     var today = document.getElementById('today');
     today.href = href(r.view, new Date(), r.cat);
     today.setAttribute('aria-disabled', onToday ? 'true' : 'false');
-    document.getElementById('home').href = href('day', new Date());
+    document.getElementById('today-n').textContent = String(new Date().getDate());
+    today.setAttribute('aria-label', onToday ? (r.view === 'day' ? 'Showing today' : 'Showing this ' + r.view) : (r.view === 'day' ? 'Go to today' : 'Go to this ' + r.view));
+    today.title = today.getAttribute('aria-label');
 
     var c = document.getElementById('crumbs'), t = document.getElementById('title');
     c.textContent = ''; t.textContent = ''; delete t.dataset.label;
