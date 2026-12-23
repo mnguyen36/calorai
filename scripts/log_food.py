@@ -157,8 +157,12 @@ def day_summary(data, date):
             near = sorted((d for d in readings if d != date and whole(d)),
                           key=lambda d: abs((datetime.fromisoformat(d) - datetime.fromisoformat(date)).days))[:7]
             if near:
-                avg = max(sum(readings[d]["burned"] for d in near) / len(near), readings.get(date, {}).get("burned") or 0)
-                target, how = round(avg) + net_goal, f"≈ average burn of {len(near)} days, net goal {net_goal:g}"
+                avg = sum(readings[d]["burned"] for d in near) / len(near)
+                so_far = readings.get(date, {}).get("burned") or 0
+                if so_far > avg:
+                    target, how = round(so_far) + net_goal, f"≈ burned so far {so_far:g}, net goal {net_goal:g}"
+                else:
+                    target, how = round(avg) + net_goal, f"≈ average burn of {len(near)} days, net goal {net_goal:g}"
     lines.append(f"{date}: {fmt_num(total)} kcal of {fmt_num(target)} ({how}; "
                  f"{'%g over' % (total - target) if total > target else '%g left' % (target - total)}) · "
                  f"food {fmt_num(by_cat['food'])} · drinks {fmt_num(by_cat['drink'])}")

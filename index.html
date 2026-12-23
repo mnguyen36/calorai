@@ -432,7 +432,7 @@
       if (!near.length) t = b != null ? { kcal: b + ng, est: true, burned: b } : { kcal: DATA.goal, est: false, fixed: true };
       else {
         var avg = near.reduce(function (s, k) { return s + DATA.activity[k].burned; }, 0) / near.length;
-        t = { kcal: Math.round(Math.max(avg, b || 0)) + ng, est: true, days: near.length };
+        t = (b || 0) > avg ? { kcal: Math.round(b) + ng, est: true, soFar: b } : { kcal: Math.round(avg) + ng, est: true, days: near.length };
       }
     }
     return (targetCache[key] = t);
@@ -443,6 +443,7 @@
   function targetWhy(t) {
     if (t.fixed) return 'Target: the fixed ' + fmt(t.kcal) + ' kcal goal' + (DATA.netGoal != null ? ' (no burn readings yet).' : '.');
     var ng = DATA.netGoal ? ' ' + signed(DATA.netGoal) : '';
+    if (t.soFar != null) return 'Target ≈ ' + fmt(t.kcal) + ': burned so far' + ng + '. It rises until the day’s whole burn is in.';
     return t.est ? 'Target ≈ ' + fmt(t.kcal) + ': your average burn over ' + t.days + ' tracked days' + ng + ', until this day’s burn is in.'
                  : 'Target: burned ' + fmt(t.burned) + ng + ', for a net goal of ' + signed(DATA.netGoal || 0) + '.';
   }
