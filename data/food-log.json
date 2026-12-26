@@ -1951,6 +1951,37 @@
       "satFat": 0.3,
       "salt": 0.6,
       "note": "Estimate: a bean and vegetable soup, about 70 kcal per 100 ml."
+    },
+    {
+      "date": "2026-12-24",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Beef pho",
+      "amount": "1 regular bowl",
+      "calories": 500,
+      "protein": 30,
+      "carbs": 65,
+      "sugar": 5,
+      "fiber": 2,
+      "fat": 12,
+      "satFat": 4.5,
+      "salt": 4.5,
+      "note": "Estimate: a regular restaurant bowl of beef pho (about 1 litre with rice noodles and sliced beef); Thursday night."
+    },
+    {
+      "date": "2026-12-24",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Roasted oolong milk tea",
+      "amount": "1 regular cup (~500 ml)",
+      "calories": 250,
+      "protein": 2,
+      "carbs": 40,
+      "sugar": 35,
+      "fat": 8,
+      "satFat": 6,
+      "salt": 0.2,
+      "note": "Estimate: a regular bubble-tea-shop cup at standard sugar with non-dairy creamer, no pearls (pearls would add about 150 kcal)."
     }
   ],
   "activity": [
