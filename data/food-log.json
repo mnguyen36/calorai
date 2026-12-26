@@ -2085,6 +2085,20 @@
           "detail": "Google Fit home, Wednesday December 23 at 20:53: 3,518 Cal, 17,139 steps, 6.97 mi, 211 Move Min, 35 Heart Pts"
         }
       ]
+    },
+    {
+      "date": "2026-12-24",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2525,
+      "note": "Whole day, from Google Fit's Energy expended view. Walks: 01:15 late night walk 46m 330 Cal, 03:24 early morning walk 9m 76 Cal, 16:56 afternoon walk 29m 216 Cal, 18:44 evening walk 6m 61 Cal.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-24-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Thursday December 24: 2,525 Cal, with 4 walks"
+        }
+      ]
     }
   ]
 }
