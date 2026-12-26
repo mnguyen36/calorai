@@ -2253,6 +2253,20 @@
           "detail": "Google Fit Energy expended, Thursday December 24: 2,525 Cal, with 4 walks"
         }
       ]
+    },
+    {
+      "date": "2026-12-25",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2429,
+      "note": "Whole day, from Google Fit's Energy expended view. Workouts: 07:08 treadmill 30m 100 Cal, 11:31 lunch walk 24m 164 Cal, 13:40 afternoon walk 12m 117 Cal, 14:32 afternoon walk 7m 50 Cal.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-25-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Friday December 25: 2,429 Cal, with a treadmill session and 3 walks"
+        }
+      ]
     }
   ]
 }
