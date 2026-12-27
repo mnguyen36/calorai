@@ -2219,6 +2219,37 @@
       "satFat": 6,
       "salt": 2,
       "note": "Estimate: Spam Classic, 2 slices taken as one 2 oz (56 g) serving: about 180 kcal and 790 mg sodium."
+    },
+    {
+      "date": "2026-12-27",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "White rice",
+      "amount": "1 bowl (~180 g cooked)",
+      "calories": 235,
+      "protein": 4.5,
+      "carbs": 52,
+      "sugar": 0,
+      "fiber": 0.7,
+      "fat": 0.5,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: a regular bowl, about 180 g of cooked white rice."
+    },
+    {
+      "date": "2026-12-27",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Ham",
+      "amount": "2 medium slices (~70 g)",
+      "calories": 100,
+      "protein": 14,
+      "carbs": 1,
+      "sugar": 1,
+      "fat": 4,
+      "satFat": 1.3,
+      "salt": 1.8,
+      "note": "Estimate: cooked ham, about 145 kcal per 100 g; 2 thin deli slices would be about 60 kcal, 2 thick slices of baked ham about 200."
     }
   ],
   "activity": [
