@@ -2165,6 +2165,29 @@
       "satFat": 2.2,
       "salt": 0.1,
       "note": "Estimate: strong drip coffee with about 2 tbsp of sweetened condensed milk, over ice."
+    },
+    {
+      "date": "2026-12-27",
+      "meal": "snack",
+      "category": "food",
+      "food": "Chocolate sandwich cookies",
+      "amount": "10 cookies (72.5 g)",
+      "calories": 350,
+      "protein": 2.5,
+      "carbs": 52.5,
+      "sugar": 27.5,
+      "fiber": 1.5,
+      "fat": 15,
+      "satFat": 5,
+      "salt": 0.59,
+      "note": "From the pack's label: 140 kcal per 4 cookies (29 g), so 10 cookies = 2.5 servings. Sodium 95 mg per serving; fiber under 1 g per serving.",
+      "sources": [
+        {
+          "label": "Nutrition label",
+          "url": "data/evidence/2026-12-27-chocolate-sandwich-cookies.jpg",
+          "detail": "Nutrition Facts: serving 4 cookies (29 g), 140 kcal, fat 6 g, sat. fat 2 g, sodium 95 mg, carbs 21 g, sugars 11 g, protein 1 g"
+        }
+      ]
     }
   ],
   "activity": [
