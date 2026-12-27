@@ -2188,6 +2188,37 @@
           "detail": "Nutrition Facts: serving 4 cookies (29 g), 140 kcal, fat 6 g, sat. fat 2 g, sodium 95 mg, carbs 21 g, sugars 11 g, protein 1 g"
         }
       ]
+    },
+    {
+      "date": "2026-12-26",
+      "meal": "dinner",
+      "category": "food",
+      "food": "White rice",
+      "amount": "1 bowl (~180 g cooked)",
+      "calories": 235,
+      "protein": 4.5,
+      "carbs": 52,
+      "sugar": 0,
+      "fiber": 0.7,
+      "fat": 0.5,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: a regular bowl, about 180 g of cooked white rice."
+    },
+    {
+      "date": "2026-12-26",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Spam",
+      "amount": "2 slices (~56 g)",
+      "calories": 180,
+      "protein": 7,
+      "carbs": 1,
+      "sugar": 0.5,
+      "fat": 16,
+      "satFat": 6,
+      "salt": 2,
+      "note": "Estimate: Spam Classic, 2 slices taken as one 2 oz (56 g) serving: about 180 kcal and 790 mg sodium."
     }
   ],
   "activity": [
@@ -2348,6 +2379,20 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-25-google-fit-activity.png",
           "detail": "Google Fit Energy expended, Friday December 25: 2,429 Cal, with a treadmill session and 3 walks"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2562,
+      "note": "Whole day from Google Fit's Energy expended: 2,302 Cal (walks 02:11 76 Cal, 04:30 28 Cal, 05:07 29 Cal, 10:01 29 Cal). Plus 30 min of snow shoveling that Fit did not record, about 260 kcal on top: MET 5.3 for moderate shoveling at about 120 kg, less the resting burn Fit already counts ((5.3 - 1) x 120 kg x 0.5 h).",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-26-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Saturday December 26: 2,302 Cal, with 4 short walks"
         }
       ]
     }
