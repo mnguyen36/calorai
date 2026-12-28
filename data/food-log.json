@@ -2551,6 +2551,20 @@
           "detail": "Google Fit Energy expended, Saturday December 26: 2,302 Cal, with 4 short walks"
         }
       ]
+    },
+    {
+      "date": "2026-12-27",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2094,
+      "note": "Whole day, from Google Fit's Energy expended view. Walks: 08:44 3m 23 Cal, 09:06 4m 27 Cal, 16:50 8m 53 Cal.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-27-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Sunday December 27: 2,094 Cal, with 3 short walks"
+        }
+      ]
     }
   ]
 }
