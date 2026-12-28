@@ -2407,6 +2407,21 @@
       "satFat": 8,
       "salt": 0.6,
       "note": "Estimate: a soft milk-bread bun with a sweet cream filling; not checked against 85°C's own figures."
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "snack",
+      "category": "food",
+      "food": "Fried chicken wings",
+      "amount": "2 whole wings",
+      "calories": 360,
+      "protein": 28,
+      "carbs": 3,
+      "sugar": 0,
+      "fat": 26,
+      "satFat": 7,
+      "salt": 1.2,
+      "note": "Estimate: whole wings (drumette, flat and tip), skin on, lightly floured and deep-fried, about 180 kcal each. Battered or sauced wings would be more."
     }
   ],
   "activity": [
