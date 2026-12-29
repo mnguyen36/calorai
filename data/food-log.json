@@ -2578,6 +2578,21 @@
       "satFat": 0,
       "salt": 0.7,
       "note": "Estimate from the photo: about 8 slices."
+    },
+    {
+      "date": "2026-12-29",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Vietnamese iced coffee (ca phe sua da)",
+      "amount": "1 glass, ~2 tbsp condensed milk",
+      "calories": 130,
+      "protein": 3,
+      "carbs": 22,
+      "sugar": 22,
+      "fat": 3.5,
+      "satFat": 2.2,
+      "salt": 0.1,
+      "note": "Estimate: strong drip coffee with about 2 tbsp of sweetened condensed milk, over ice."
     }
   ],
   "activity": [
