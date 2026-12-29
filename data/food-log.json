@@ -2422,6 +2422,92 @@
       "satFat": 7,
       "salt": 1.2,
       "note": "Estimate: whole wings (drumette, flat and tip), skin on, lightly floured and deep-fried, about 180 kcal each. Battered or sauced wings would be more."
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Korean flavored milk",
+      "amount": "1 carton (200 ml)",
+      "calories": 160,
+      "protein": 4,
+      "carbs": 25,
+      "sugar": 20,
+      "fiber": 0,
+      "fat": 5,
+      "satFat": 3.5,
+      "salt": 0.15,
+      "note": "From the carton's label: 160 kcal per 200 ml carton; fat 5 g (sat. 3.5 g), sodium 60 mg, carbs 25 g, sugars 20 g (15 g added), protein 4 g.",
+      "sources": [
+        {
+          "label": "Nutrition label",
+          "url": "data/evidence/2026-12-28-korean-flavored-milk.jpg",
+          "detail": "Nutrition Facts: 1 carton (200 mL), 160 kcal, fat 5 g, sat. fat 3.5 g, sodium 60 mg, carbs 25 g, sugars 20 g, protein 4 g"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Sugarcane juice",
+      "amount": "500 ml",
+      "calories": 270,
+      "protein": 0.5,
+      "carbs": 68,
+      "sugar": 65,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.05,
+      "note": "Estimate: fresh-pressed, about 13% sugar, about 54 kcal per 100 ml."
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "dinner",
+      "category": "food",
+      "food": "White rice",
+      "amount": "1 bowl (~180 g cooked)",
+      "calories": 235,
+      "protein": 4.5,
+      "carbs": 52,
+      "sugar": 0,
+      "fiber": 0.7,
+      "fat": 0.5,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: a regular bowl, about 180 g of cooked white rice."
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "snack",
+      "category": "food",
+      "food": "Che soi nuoc (sticky rice balls in ginger syrup)",
+      "amount": "1 serving (~3 balls with syrup)",
+      "calories": 300,
+      "protein": 4,
+      "carbs": 60,
+      "sugar": 30,
+      "fiber": 2,
+      "fat": 4,
+      "satFat": 3,
+      "salt": 0.1,
+      "note": "Estimate: glutinous rice balls filled with mung bean in ginger syrup, topped with a little coconut milk and sesame."
+    },
+    {
+      "date": "2026-12-28",
+      "meal": "snack",
+      "category": "food",
+      "food": "Tangerines",
+      "amount": "2 medium",
+      "calories": 95,
+      "protein": 1.4,
+      "carbs": 24,
+      "sugar": 19,
+      "fiber": 3.2,
+      "fat": 0.6,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: about 47 kcal per medium tangerine (88 g)."
     }
   ],
   "activity": [
@@ -2610,6 +2696,20 @@
           "label": "Google Fit screenshot",
           "url": "data/evidence/2026-12-27-google-fit-activity.png",
           "detail": "Google Fit Energy expended, Sunday December 27: 2,094 Cal, with 3 short walks"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2296,
+      "note": "Whole day, from Google Fit's Energy expended view. Walks: 07:06 8m 55 Cal, 08:27 30m 242 Cal, 12:55 8m 59 Cal.",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-28-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Monday December 28: 2,296 Cal, with 3 walks"
         }
       ]
     }
