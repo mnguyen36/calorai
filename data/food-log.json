@@ -2593,6 +2593,21 @@
       "satFat": 2.2,
       "salt": 0.1,
       "note": "Estimate: strong drip coffee with about 2 tbsp of sweetened condensed milk, over ice."
+    },
+    {
+      "date": "2026-12-29",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Top sirloin steak",
+      "amount": "0.75 lb (340 g) raw weight",
+      "calories": 580,
+      "protein": 75,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 30,
+      "satFat": 12,
+      "salt": 0.8,
+      "note": "Estimate: 0.75 lb taken as the raw weight, trimmed top sirloin at about 170 kcal and 22 g protein per 100 g raw; salt includes seasoning. If 0.75 lb was the cooked weight, it is about 800 kcal."
     }
   ],
   "activity": [
