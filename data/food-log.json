@@ -2608,6 +2608,28 @@
       "satFat": 12,
       "salt": 0.8,
       "note": "Estimate: 0.75 lb taken as the raw weight, trimmed top sirloin at about 170 kcal and 22 g protein per 100 g raw; salt includes seasoning. If 0.75 lb was the cooked weight, it is about 800 kcal."
+    },
+    {
+      "date": "2026-12-29",
+      "meal": "dinner",
+      "category": "drink",
+      "food": "Canada Dry Ginger Ale (mini can)",
+      "amount": "1 mini can (7.5 fl oz, ~222 ml)",
+      "calories": 80,
+      "protein": 0,
+      "carbs": 21,
+      "sugar": 20,
+      "fat": 0,
+      "satFat": 0,
+      "salt": 0.08,
+      "note": "From the can's label: 80 kcal per can, sodium 30 mg, carbs 21 g, sugars 20 g (all added). Can size taken as the 7.5 fl oz mini can.",
+      "sources": [
+        {
+          "label": "Nutrition label",
+          "url": "data/evidence/2026-12-29-canada-dry-ginger-ale-mini-can.jpg",
+          "detail": "Nutrition Facts: 1 can, 80 kcal, fat 0 g, sodium 30 mg, carbs 21 g, sugars 20 g, protein 0 g"
+        }
+      ]
     }
   ],
   "activity": [
