@@ -2834,6 +2834,20 @@
           "detail": "Google Fit Energy expended, Monday December 28: 2,296 Cal, with 3 walks"
         }
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "source": "Google Fit",
+      "asOf": "22:25",
+      "burned": 2516,
+      "note": "So far today: 2,386 Cal from Google Fit's Energy expended (walks 08:31 26 Cal, 09:33 36 Cal, 10:04 174 Cal, 11:32 49m 377 Cal), plus about 130 kcal for 15 minutes of snow shoveling that Fit did not record ((5.3 - 1) MET x 120 kg x 0.25 h).",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-29-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Tuesday December 29 so far: 2,386 Cal, with 4 walks"
+        }
+      ]
     }
   ]
 }
