@@ -2694,6 +2694,53 @@
       "satFat": 3.7,
       "salt": 0.02,
       "note": "Estimate: taken as one Lindor milk chocolate truffle, about 12 g; a square from a bar is about 50 kcal."
+    },
+    {
+      "date": "2026-12-30",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Top sirloin steak",
+      "amount": "0.375 lb (170 g) raw weight",
+      "calories": 290,
+      "protein": 37.5,
+      "carbs": 0,
+      "sugar": 0,
+      "fat": 15,
+      "satFat": 6,
+      "salt": 0.4,
+      "note": "Estimate: 0.375 lb taken as the raw weight, trimmed top sirloin at about 170 kcal and 22 g protein per 100 g raw, as on Dec 29."
+    },
+    {
+      "date": "2026-12-30",
+      "meal": "lunch",
+      "category": "food",
+      "food": "White rice",
+      "amount": "1 small Asian rice bowl (~120 g cooked)",
+      "calories": 155,
+      "protein": 3.2,
+      "carbs": 34,
+      "sugar": 0,
+      "fiber": 0.5,
+      "fat": 0.3,
+      "satFat": 0.1,
+      "salt": 0,
+      "note": "Estimate: a small rice bowl holds about 120 g of cooked white rice, 130 kcal per 100 g."
+    },
+    {
+      "date": "2026-12-30",
+      "meal": "snack",
+      "category": "food",
+      "food": "Choco Pie",
+      "amount": "1 individually wrapped pie (~33 g)",
+      "calories": 140,
+      "protein": 1.5,
+      "carbs": 21,
+      "sugar": 13,
+      "fiber": 0.5,
+      "fat": 6,
+      "satFat": 3.5,
+      "salt": 0.15,
+      "note": "Estimate: a chocolate-coated marshmallow sandwich cake; one pie is about 120-170 kcal depending on brand and size."
     }
   ],
   "activity": [
