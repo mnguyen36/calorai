@@ -2980,12 +2980,12 @@
       "date": "2026-12-30",
       "source": "Google Fit",
       "asOf": "23:59",
-      "burned": 2555,
-      "note": "Whole day: 2,295 Cal from Google Fit's Energy expended (walks 06:14 21 Cal, 10:11 27 Cal, 16:21 31m 236 Cal, 18:28 36 Cal), plus about 260 kcal for 30 minutes of snow shoveling that Fit did not record ((5.3 - 1) MET x 120 kg x 0.5 h). The 30 minutes of snow blowing is taken to be Fit's 31-minute 16:21 walk, so it is not added again (it would be about 210 more).",
+      "burned": 2630,
+      "note": "Whole day: 2,295 Cal from Google Fit's Energy expended (walks 06:14 21 Cal, 10:11 27 Cal, 16:21 31m 236 Cal, 18:28 36 Cal), plus about 260 kcal for 30 minutes of snow shoveling that Fit did not record ((5.3 - 1) MET x 120 kg x 0.5 h), plus about 75 kcal for the 30 minutes of pushing a snow blower: Fit counted it as its 31-minute 16:21 walk (236 Cal, about 3.8 MET), and pushing through snow is taken as about 5 MET (5 x 120 kg x 0.52 h = 312, so 76 more).",
       "sources": [
         {
           "label": "Google Fit screenshot",
-          "url": "data/evidence/2026-12-30-google-fit-activity.png",
+          "url": "data/evidence/2026-12-30-google-fit-activity-2.png",
           "detail": "Google Fit Energy expended, Wednesday December 30: 2,295 Cal, with 4 walks"
         }
       ]
