@@ -2757,6 +2757,22 @@
       "satFat": 22,
       "salt": 3,
       "note": "Estimate: two smashed beef patties (about 3.5 oz each before cooking) with 2 slices of American cheese, burger sauce and a soft bun. Fries or a drink would be extra."
+    },
+    {
+      "date": "2026-12-31",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Rustic sandwich (Rustic Table), half",
+      "amount": "half a sandwich",
+      "calories": 400,
+      "protein": 22,
+      "carbs": 38,
+      "sugar": 4,
+      "fiber": 2,
+      "fat": 18,
+      "satFat": 7,
+      "salt": 1.8,
+      "note": "Estimate: a full restaurant meat-and-cheese sandwich on rustic bread is about 800 kcal; the fillings weren't checked against Rustic Table's menu."
     }
   ],
   "activity": [
