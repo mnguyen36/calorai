@@ -2805,6 +2805,37 @@
       "satFat": 1.5,
       "salt": 0.18,
       "note": "From the label photographed on Dec 26 (taken to be the same pack): 140 kcal per 4 cookies (29 g), so 35 kcal a cookie."
+    },
+    {
+      "date": "2026-12-31",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Rustic burger (Rustic Table), quarter",
+      "amount": "a quarter of the burger",
+      "calories": 225,
+      "protein": 12,
+      "carbs": 10,
+      "sugar": 2,
+      "fiber": 0.5,
+      "fat": 14,
+      "satFat": 5.5,
+      "salt": 0.9,
+      "note": "Estimate: a full restaurant burger with cheese and sauce on a brioche-style bun is about 900 kcal; not checked against Rustic Table's menu."
+    },
+    {
+      "date": "2026-12-31",
+      "meal": "lunch",
+      "category": "drink",
+      "food": "Vietnamese iced coffee (ca phe sua da)",
+      "amount": "1 glass, ~2 tbsp condensed milk",
+      "calories": 130,
+      "protein": 3,
+      "carbs": 22,
+      "sugar": 22,
+      "fat": 3.5,
+      "satFat": 2.2,
+      "salt": 0.1,
+      "note": "Estimate: strong drip coffee with about 2 tbsp of sweetened condensed milk, over ice."
     }
   ],
   "activity": [
