@@ -2741,6 +2741,22 @@
       "satFat": 3.5,
       "salt": 0.15,
       "note": "Estimate: a chocolate-coated marshmallow sandwich cake; one pie is about 120-170 kcal depending on brand and size."
+    },
+    {
+      "date": "2026-12-30",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Double smash burger (Rustic Table)",
+      "amount": "1 burger",
+      "calories": 850,
+      "protein": 48,
+      "carbs": 40,
+      "sugar": 8,
+      "fiber": 2,
+      "fat": 55,
+      "satFat": 22,
+      "salt": 3,
+      "note": "Estimate: two smashed beef patties (about 3.5 oz each before cooking) with 2 slices of American cheese, burger sauce and a soft bun. Fries or a drink would be extra."
     }
   ],
   "activity": [
