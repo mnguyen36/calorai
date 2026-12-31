@@ -2773,6 +2773,38 @@
       "satFat": 7,
       "salt": 1.8,
       "note": "Estimate: a full restaurant meat-and-cheese sandwich on rustic bread is about 800 kcal; the fillings weren't checked against Rustic Table's menu."
+    },
+    {
+      "date": "2026-12-31",
+      "meal": "breakfast",
+      "category": "drink",
+      "food": "Milk (2%)",
+      "amount": "1 cup (240 ml)",
+      "calories": 122,
+      "protein": 8,
+      "carbs": 12,
+      "sugar": 12,
+      "fiber": 0,
+      "fat": 4.8,
+      "satFat": 3,
+      "salt": 0.25,
+      "note": "Estimate: reduced-fat (2%) milk assumed; whole milk would be about 150 kcal, skim about 85."
+    },
+    {
+      "date": "2026-12-31",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Oreo Thins",
+      "amount": "3 cookies (~22 g)",
+      "calories": 105,
+      "protein": 0.75,
+      "carbs": 15.75,
+      "sugar": 8.25,
+      "fiber": 0.4,
+      "fat": 4.5,
+      "satFat": 1.5,
+      "salt": 0.18,
+      "note": "From the label photographed on Dec 26 (taken to be the same pack): 140 kcal per 4 cookies (29 g), so 35 kcal a cookie."
     }
   ],
   "activity": [
