@@ -2976,6 +2976,38 @@
       "satFat": 0.1,
       "salt": 0,
       "note": "Estimate: 1 cup of cooked white rice, about 130 kcal per 100 g."
+    },
+    {
+      "date": "2027-01-01",
+      "meal": "snack",
+      "category": "food",
+      "food": "Tofu in ginger syrup (tau hu nuoc duong)",
+      "amount": "1 cup",
+      "calories": 200,
+      "protein": 9,
+      "carbs": 30,
+      "sugar": 27,
+      "fiber": 0.5,
+      "fat": 4,
+      "satFat": 0.6,
+      "salt": 0.05,
+      "note": "Estimate: about 200 g of silken tofu (110 kcal) with about 3 tbsp of ginger syrup (90 kcal)."
+    },
+    {
+      "date": "2027-01-01",
+      "meal": "lunch",
+      "category": "food",
+      "food": "Banh gio (pork and mushroom rice dumpling)",
+      "amount": "1 dumpling (~200 g)",
+      "calories": 300,
+      "protein": 10,
+      "carbs": 40,
+      "sugar": 1,
+      "fiber": 1,
+      "fat": 11,
+      "satFat": 4,
+      "salt": 1.2,
+      "note": "Estimate: same as the one logged on Dec 28, about 150 kcal per 100 g."
     }
   ],
   "activity": [
