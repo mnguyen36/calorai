@@ -3161,6 +3161,20 @@
           "detail": "Google Fit Energy expended, Wednesday December 30: 2,295 Cal, with 4 walks"
         }
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "source": "Google Fit",
+      "asOf": "22:25",
+      "burned": 3388,
+      "note": "So far today: 2,398 Cal from Google Fit's Energy expended (walks 07:09 25m 187 Cal, 09:59 9m 66 Cal, 11:17 9m 68 Cal, 15:41 20m 152 Cal), plus snow work in 3 ft of snow that Fit did not log as a session: about 600 kcal for 1 hour of pushing a snow blower ((6 - 1) MET x 120 kg x 1 h) and about 390 kcal for 30 minutes of vigorous shoveling ((7.5 - 1) MET x 120 kg x 0.5 h).",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2026-12-31-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Thursday December 31 so far: 2,398 Cal, with 4 walks"
+        }
+      ]
     }
   ]
 }
