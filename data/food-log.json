@@ -3055,6 +3055,36 @@
       "satFat": 2,
       "salt": 0.5,
       "note": "Estimate: fried in a little oil, with a pinch of salt."
+    },
+    {
+      "date": "2027-01-02",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Fried eggs",
+      "amount": "2 large",
+      "calories": 180,
+      "protein": 13,
+      "carbs": 0.8,
+      "sugar": 0.4,
+      "fat": 14,
+      "satFat": 4,
+      "salt": 0.6,
+      "note": "Estimate: fried in a little oil, about 90 kcal each."
+    },
+    {
+      "date": "2027-01-02",
+      "meal": "breakfast",
+      "category": "food",
+      "food": "Spam",
+      "amount": "1 slice (~28 g)",
+      "calories": 90,
+      "protein": 3.5,
+      "carbs": 0.5,
+      "sugar": 0.3,
+      "fat": 8,
+      "satFat": 3,
+      "salt": 1,
+      "note": "Estimate: Spam Classic, one slice taken as half of a 2 oz (56 g) serving: about 90 kcal and 395 mg sodium."
     }
   ],
   "activity": [
