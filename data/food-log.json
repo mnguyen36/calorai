@@ -3024,6 +3024,37 @@
       "satFat": 3.5,
       "salt": 0.15,
       "note": "Same 200 ml carton as the one logged on Dec 28, from its label: 160 kcal, fat 5 g (sat. 3.5 g), sodium 60 mg, carbs 25 g, sugars 20 g, protein 4 g."
+    },
+    {
+      "date": "2027-01-01",
+      "meal": "dinner",
+      "category": "food",
+      "food": "MAMA instant noodles",
+      "amount": "1 small pack (~60 g), with seasoning",
+      "calories": 270,
+      "protein": 5,
+      "carbs": 38,
+      "sugar": 2,
+      "fiber": 1.5,
+      "fat": 11,
+      "satFat": 5.5,
+      "salt": 2.9,
+      "note": "Estimate: a standard 55-60 g MAMA pack is about 250-280 kcal with its seasoning and oil sachets."
+    },
+    {
+      "date": "2027-01-01",
+      "meal": "dinner",
+      "category": "food",
+      "food": "Fried egg",
+      "amount": "1 large, salted",
+      "calories": 90,
+      "protein": 6.5,
+      "carbs": 0.4,
+      "sugar": 0.2,
+      "fat": 7,
+      "satFat": 2,
+      "salt": 0.5,
+      "note": "Estimate: fried in a little oil, with a pinch of salt."
     }
   ],
   "activity": [
