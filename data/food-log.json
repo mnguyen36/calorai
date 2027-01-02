@@ -3301,6 +3301,20 @@
           "detail": "Google Fit Energy expended, Thursday December 31 so far: 2,398 Cal, with 4 walks"
         }
       ]
+    },
+    {
+      "date": "2027-01-01",
+      "source": "Google Fit",
+      "asOf": "23:59",
+      "burned": 2792,
+      "note": "Whole day: 2,492 Cal from Google Fit's Energy expended (walks 7:51 AM 17m 145 Cal, 8:46 AM 4m 29 Cal, 4:33 PM 5m 41 Cal, 4:53 PM 31m 297 Cal), plus about 300 kcal for 30 minutes of snowshoeing in deep snow: Fit counted it as its 31-minute 4:53 PM walk (297 Cal), and vigorous snowshoeing is about 10 MET (10 x 120 kg x 0.5 h = 600, so about 300 more).",
+      "sources": [
+        {
+          "label": "Google Fit screenshot",
+          "url": "data/evidence/2027-01-01-google-fit-activity.png",
+          "detail": "Google Fit Energy expended, Friday January 1: 2,492 Cal, with 4 walks"
+        }
+      ]
     }
   ]
 }
