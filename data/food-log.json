@@ -3008,6 +3008,22 @@
       "satFat": 4,
       "salt": 1.2,
       "note": "Estimate: same as the one logged on Dec 28, about 150 kcal per 100 g."
+    },
+    {
+      "date": "2027-01-01",
+      "meal": "snack",
+      "category": "drink",
+      "food": "Banana milk",
+      "amount": "1 carton (200 ml)",
+      "calories": 160,
+      "protein": 4,
+      "carbs": 25,
+      "sugar": 20,
+      "fiber": 0,
+      "fat": 5,
+      "satFat": 3.5,
+      "salt": 0.15,
+      "note": "Same 200 ml carton as the one logged on Dec 28, from its label: 160 kcal, fat 5 g (sat. 3.5 g), sodium 60 mg, carbs 25 g, sugars 20 g, protein 4 g."
     }
   ],
   "activity": [
